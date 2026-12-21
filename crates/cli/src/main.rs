@@ -1,5 +1,6 @@
 use std::error::Error;
 
+use mpd::mpd::Mpd;
 use mpd::stream::Stream;
 use tokio::io::{AsyncWriteExt, stdout};
 
@@ -10,6 +11,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let addr: &str = &format!("{}:{}", IP, PORT);
 
     let stream = Stream::connect(addr).await?;
+    let mut mpd = Mpd::new(stream);
+    mpd.status().await?;
 
     let mut stdout = stdout();
     stdout.write_all(b"").await?;

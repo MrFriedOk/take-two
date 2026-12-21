@@ -1,11 +1,16 @@
 use crate::stream::Stream;
 
-struct Mpd {
+pub struct Mpd {
     stream: Stream,
 }
 
 impl Mpd {
-    pub async fn greeting() -> Result<()> {
+    pub fn new(stream: Stream) -> Self {
+        Self { stream }
+    }
+    pub async fn status(&mut self) -> Result<(), std::io::Error> {
+        let command = "status\n";
+        self.stream.command();
         Ok(())
     }
 }
