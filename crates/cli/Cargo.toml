@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 mpd = { version = "0.1.0", path = "../mpd" }
+tokio = { version = "1.55.0", features = ["full"] }

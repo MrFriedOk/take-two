@@ -1,9 +1,15 @@
-use mpd::Client;
+use std::error::Error;
 
-fn main() {
+use tokio::net::TcpStream;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn Error>> {
     static PORT: &str = "6600";
     static IP: &str = "127.0.0.1";
     let addr: &str = &format!("{}:{}", IP, PORT);
-    let mut client = Client::connect(addr).expect("client");
-    println!("{:?}", client.status())
+
+    let stream = TcpStream::connect(addr).await?;
+
+    let (read, mut write) = stream.into_split();
+    Ok(())
 }
