@@ -9,8 +9,8 @@ impl Mpd {
         Self { stream }
     }
     pub async fn status(&mut self) -> Result<(), std::io::Error> {
-        let command = "status\n";
-        self.stream.command();
+        let command = "status";
+        self.stream.command(command);
         Ok(())
     }
 }

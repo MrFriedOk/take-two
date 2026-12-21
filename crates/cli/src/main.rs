@@ -14,8 +14,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let mut mpd = Mpd::new(stream);
     mpd.status().await?;
 
-    let mut stdout = stdout();
-    stdout.write_all(b"").await?;
+    //let mut stdout = stdout();
+    //stdout.write_all(b"").await?;
 
     Ok(())
 }

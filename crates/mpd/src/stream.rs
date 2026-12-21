@@ -23,6 +23,8 @@ impl Stream {
     }
 
     pub async fn command(&mut self, command: &str) -> Result<()> {
+        let command = format!("{command}\n");
+        println!("{command}");
         Ok(())
     }
 }
