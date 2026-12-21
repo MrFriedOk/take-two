@@ -2,13 +2,15 @@ use tokio::io::BufReader;
 use tokio::net::TcpStream;
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 
+use tokio::io::Result;
+
 pub struct Stream {
     writer: OwnedWriteHalf,
     reader: BufReader<OwnedReadHalf>,
 }
 
 impl Stream {
-    pub async fn connect(addr: &str) -> Result<Self, tokio::io::Error> {
+    pub async fn connect(addr: &str) -> Result<Self> {
         let stream = TcpStream::connect(addr).await?;
         let (reader, mut writer) = stream.into_split();
 
@@ -18,5 +20,9 @@ impl Stream {
             writer,
             reader: buffed,
         })
+    }
+
+    pub async fn command(&mut self, command: &str) -> Result<()> {
+        Ok(())
     }
 }

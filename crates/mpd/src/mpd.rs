@@ -1,3 +1,5 @@
+use crate::stream::Stream;
+
 struct Mpd {
     stream: Stream,
 }
