@@ -1,5 +1,6 @@
 use std::error::Error;
 
+use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::net::TcpStream;
 
 #[tokio::main]
@@ -10,6 +11,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let stream = TcpStream::connect(addr).await?;
 
-    let (read, mut write) = stream.into_split();
+    let (reader, mut writer) = stream.into_split();
+
+    let mut lines = BufReader::new(reader).lines();
+
+    println!("{:?}", lines.next_line().await?);
     Ok(())
 }
