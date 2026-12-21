@@ -1,8 +1,5 @@
 use std::error::Error;
 
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, stdout};
-use tokio::net::TcpStream;
-
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
     static PORT: &str = "6600";
@@ -19,7 +16,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     };
 
     let mut stdout = stdout();
-    stdout.write_all(b"{greeting}").await?;
+    stdout.write_all(b"").await?;
 
     Ok(())
 }
