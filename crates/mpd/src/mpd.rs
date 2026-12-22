@@ -13,7 +13,8 @@ impl Mpd {
     }
     pub async fn status(&mut self) -> Result<(), std::io::Error> {
         let command = "status";
-        self.stream.command(command).await?;
+        let lines = self.stream.command(command).await?;
+        println!("hi");
         Ok(())
     }
 }

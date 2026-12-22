@@ -12,7 +12,7 @@ pub struct Stream {
 }
 
 impl Stream {
-    pub async fn connect(addr: &str) -> Result<Self> {
+    pub async fn connect(addr: &str) -> tokio::io::Result<Self> {
         let stream = TcpStream::connect(addr).await?;
         let (reader, writer) = stream.into_split();
 
@@ -33,17 +33,17 @@ impl Stream {
         loop {
             let mut line = String::new();
             self.reader.read_line(&mut line).await?;
+            println!("{line:?}");
 
             if line.starts_with(ACK) {
-                return Err(UnexpectedEof.into());
+                return Err(std::io::Error::other(line));
             }
 
             if line == OK {
-                break;
+                return Ok(lines);
             }
 
             lines.push(line);
         }
-        Ok(lines)
     }
 }
