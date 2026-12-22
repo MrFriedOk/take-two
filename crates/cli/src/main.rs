@@ -18,20 +18,26 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let mut mpd = Mpd::new(stream);
 
     for line in stdin.lines() {
-        match line {
+        let out = match line {
             Ok(string) => match input(string) {
-                Ok(str) => writeln!(),
-                Err(str) => eprintln!("{str}"),
+                Ok(str) => Some(str),
+                Err(str) => Some(str),
             },
-            Err(error) => eprintln!("unkown"),
-        }
-    }
+            Err(error) => None,
+        };
 
+
+
+        writeln!(&mut stdout, "{}",?;
+    }
     Ok(())
 }
 
-fn input(line: String) -> Result<&'static str, &'static str> {
+fn output(line: Option<String>) -> Result<String, String> {
+    let Some(line) = line else {
+        return Err(String::from("unkown"));
+    };
     match line {
-        _ => Err("bad input!"),
+        _ => Err(String::from("bad input!")),
     }
 }
