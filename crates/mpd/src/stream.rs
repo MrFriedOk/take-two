@@ -67,8 +67,10 @@ impl Stream {
         match self.try_command(command).await {
             Err(error) => match error {
                 Error::Timeout => {
-                    let mut stream = Self::connect(addr).await?;
-                    let lines = stream.try_command(command).await.unwrap();
+                    let stream = Self::connect(addr).await?;
+                    self.reader = stream.reader;
+                    self.writer = stream.writer;
+                    let lines = self.try_command(command).await.unwrap();
                     Ok(lines)
                 }
                 _ => Err(std::io::Error::other("hi")),
