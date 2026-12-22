@@ -51,6 +51,10 @@ impl Stream {
 
             let line = line.trim_end().to_string();
 
+            if line.is_empty() {
+                println!("empty")
+            }
+
             if line.starts_with(ACK) {
                 return Err(std::io::Error::other(line));
             }
