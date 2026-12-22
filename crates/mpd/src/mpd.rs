@@ -82,4 +82,15 @@ impl Mpd {
 
         Ok(vol.to_string())
     }
+
+    pub async fn play(&mut self, index: usize) -> Result<String, String> {
+        static COMMAND: &str = "play";
+
+        let command = format!("{COMMAND} {index}");
+
+        match self.stream.command(&command).await {
+            Ok(_) => Ok(String::from("")),
+            Err(_) => Err(String::from("couldn't play")),
+        }
+    }
 }

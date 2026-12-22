@@ -63,6 +63,7 @@ async fn commands(line: String, mpd: &mut Mpd) -> Result<String, String> {
             };
             return mpd.volume(parsed, increase).await;
         }
+        ["play"] => return mpd.play(0).await,
         _ => Err(String::from("bad input!")),
     }
 }
