@@ -1,4 +1,4 @@
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum State {
     Stop,
     Play,
@@ -7,10 +7,10 @@ pub enum State {
 
 #[derive(Debug)]
 pub struct Status {
-    elapsed: Option<f32>,
-    duration: Option<f32>,
-    volume: Option<u32>,
-    state: State,
+    pub elapsed: Option<f32>,
+    pub duration: Option<f32>,
+    pub volume: Option<u32>,
+    pub state: State,
 }
 
 impl Status {

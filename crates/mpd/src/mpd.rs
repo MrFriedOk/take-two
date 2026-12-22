@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::num::ParseIntError;
 
-use crate::status::Status;
+use crate::status::{State, Status};
 use crate::stream::Stream;
 
 pub const ACK: &str = "ACK";
@@ -91,6 +91,19 @@ impl Mpd {
         match self.stream.command(&command).await {
             Ok(_) => Ok(String::from("")),
             Err(_) => Err(String::from("couldn't play")),
+        }
+    }
+
+    pub async fn toggle(&mut self) -> Result<String, String> {
+        static COMMAND: &str = "pause";
+
+        if self.status().await.expect("couldn't get state").state == State::Stop {
+            return Err(String::from("nothing playing"));
+        }
+
+        match self.stream.command(COMMAND).await {
+            Ok(_) => Ok(String::from("")),
+            Err(_) => Err(String::from("couldn't ")),
         }
     }
 }
