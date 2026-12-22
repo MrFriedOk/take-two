@@ -17,8 +17,8 @@ enum Error<'a> {
 }
 
 impl<'a> Into<std::io::Error> for Error<'a> {
-    fn into(error: std::io::Error) -> Self {
-        Self::Io(error)
+    fn into(self) -> std::io::Error {
+        std::io::Error::from(self)
     }
 }
 
@@ -63,7 +63,7 @@ impl Stream {
         command: &str,
         addr: &str,
         stdout: &mut StdoutLock<'_>,
-    ) -> std::io::Result<Vec<String, String>> {
+    ) -> std::io::Result<Vec<(String, String)>> {
         match self.try_command(command).await {
             Err(error) => match error {
                 Timeout => {
@@ -71,7 +71,6 @@ impl Stream {
                     let lines = self.try_command(command).await?;
                     return Ok(lines);
                 }
-                _ => (),
             },
             Ok(lines) => return Ok(lines),
         }
