@@ -35,15 +35,16 @@ async fn main() -> Result<(), Box<dyn Error>> {
 }
 
 async fn commands(line: String, mpd: &mut Mpd) -> Result<String, String> {
-    match &*line {
-        "getvol" => {
+    let parts = line.split_whitespace().collect::<Vec<&str>>();
+    match parts.as_slice() {
+        ["volume"] => {
             return mpd
                 .getvol()
                 .await
                 .map(|vol| vol.to_string())
                 .map_err(|_| String::from("failed to get vol"));
         }
-        "status" => {
+        ["status"] => {
             return mpd
                 .status()
                 .await
@@ -51,7 +52,17 @@ async fn commands(line: String, mpd: &mut Mpd) -> Result<String, String> {
                 .map_err(|_| String::from("failed to get status"));
         }
 
-        "volume" => return mpd.volume(1, false).await,
+        ["volume", interval, increase] => {
+            let Ok(parsed) = interval.parse() else {
+                return Err(String::from("bad input!"));
+            };
+            let increase = match *increase {
+                "0" => false,
+                "1" => true,
+                _ => return Err(String::from("bad input!")),
+            };
+            return mpd.volume(parsed, increase).await;
+        }
         _ => Err(String::from("bad input!")),
     }
 }

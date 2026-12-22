@@ -76,7 +76,7 @@ impl Mpd {
 
         let command = format!("{} {}", COMMAND, delta);
 
-        self.stream.command(&command);
+        self.stream.command(&command).await;
 
         let vol = self.getvol().await?;
 
