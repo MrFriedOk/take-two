@@ -10,6 +10,10 @@ pub enum StatusError {
     None,
 }
 
+pub enum VolError {
+    NoPlaying
+}
+
 pub struct Mpd {
     stream: Stream,
     //status: Status,
@@ -18,9 +22,7 @@ pub struct Mpd {
 pub struct Volume(u8);
 
 impl Volume {
-    pub fn from_pair(pair: &(String,String)) -> Option<u8> {
-
-    }
+    pub fn from_pair(pair: &(String, String)) -> Option<u8> {}
 }
 
 impl Mpd {
@@ -43,7 +45,11 @@ impl Mpd {
 
         let lines = self.stream.command(COMMAND).await?;
 
-        let vol = Volume::from_pair(lines.iter().filter(|(key,value)| !key.is_empty() || !value.is_empty()))
+        let vol = lines
+            .iter()
+            .find(|(key, value)| !key.is_empty() || !value.is_empty());
+
+        let Some(keyed) = vol else {return Err(VolError::NoPlaying.into())}
 
         Ok(1)
     }
