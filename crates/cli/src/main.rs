@@ -2,7 +2,7 @@ use std::error::Error;
 
 use mpd::mpd::Mpd;
 use mpd::stream::Stream;
-use tokio::io::{AsyncWriteExt, stdout};
+use tokio::io::AsyncWriteExt;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -10,7 +10,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
     static IP: &str = "127.0.0.1";
     let addr: &str = &format!("{}:{}", IP, PORT);
 
-    let stream = Stream::connect(addr).await?;
+    let mut stdout = std::io::stdout().lock();
+
+    let stream = Stream::connect(addr, &mut stdout).await?;
     let mut mpd = Mpd::new(stream);
     mpd.status().await?;
 

@@ -1,4 +1,7 @@
 use std::io::ErrorKind::UnexpectedEof;
+use std::io::StdoutLock;
+
+use std::io::Write;
 
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
@@ -19,10 +22,16 @@ impl Stream {
             reader: BufReader::new(reader),
         }
     }
-    pub async fn connect(addr: &str) -> tokio::io::Result<Self> {
+    pub async fn connect(addr: &str, stdout: &mut StdoutLock<'_>) -> tokio::io::Result<Self> {
         let stream = TcpStream::connect(addr).await?;
 
-        let stream = Stream::new(stream);
+        let mut stream = Stream::new(stream);
+
+        let mut greeting = String::new();
+
+        stream.reader.read_line(&mut greeting).await?;
+
+        writeln!(stdout, "{greeting}")?;
 
         Ok(Self {
             writer: stream.writer,
