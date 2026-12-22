@@ -16,12 +16,6 @@ enum Error<'a> {
     Io(std::io::Error),
 }
 
-impl<'a> Into<std::io::Error> for Error<'a> {
-    fn into(self) -> std::io::Error {
-        std::io::Error::from(self)
-    }
-}
-
 impl<'a> From<std::io::Error> for Error<'a> {
     fn from(error: std::io::Error) -> Self {
         Self::Io(error)

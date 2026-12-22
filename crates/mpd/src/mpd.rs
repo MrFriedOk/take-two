@@ -1,4 +1,5 @@
 use std::error::Error;
+use std::io::StdoutLock;
 use std::num::ParseIntError;
 
 use crate::status::{State, Status};
@@ -15,9 +16,11 @@ pub enum VolError {
     NoPlaying,
 }
 
-pub struct Mpd {
+pub struct Mpd<'a> {
     stream: Stream,
     //status: Status,
+    addr: &'a str,
+    stdout: &'a mut StdoutLock<'a>,
 }
 
 pub struct Volume(u8);
@@ -28,10 +31,14 @@ impl Volume {
     }
 }
 
-impl Mpd {
-    pub fn new(stream: Stream) -> Self {
+impl<'a> Mpd<'a> {
+    pub fn new(stream: Stream, addr: &'a str, stdout: &mut StdoutLock<'a>) -> Self {
         //let status = Status::from(&stream.command())
-        Self { stream }
+        Self {
+            stream,
+            addr,
+            stdout,
+        }
     }
     pub async fn status(&mut self) -> Result<Status, Box<dyn Error>> {
         static COMMAND: &str = "status";
