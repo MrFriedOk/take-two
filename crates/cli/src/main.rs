@@ -51,7 +51,7 @@ async fn commands(line: String, mpd: &mut Mpd) -> Result<String, String> {
                 .map_err(|_| String::from("failed to get status"));
         }
 
-        "setvol" => return mpd.setvol(1, true).await,
+        "volume" => return mpd.volume(1, false).await,
         _ => Err(String::from("bad input!")),
     }
 }

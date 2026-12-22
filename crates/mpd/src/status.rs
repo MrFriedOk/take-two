@@ -24,7 +24,9 @@ impl Status {
         Some(Self {
             elapsed: get("elapsed").and_then(|str| str.parse().ok()),
             duration: get("duration").and_then(|str| str.parse().ok()),
-            volume: get("volume").and_then(|str| str.parse().ok()),
+            volume: get("volume")
+                .filter(|str| *str != "-1")
+                .and_then(|str| str.parse().ok()),
             state: match get("state")? {
                 "pause" => State::Pause,
                 "play" => State::Play,

@@ -63,12 +63,14 @@ impl Mpd {
         Ok(result)
     }
 
-    pub async fn setvol(&mut self, interval: u8, increase: bool) -> Result<String, String> {
-        static COMMAND: &str = "setvol";
+    pub async fn volume(&mut self, interval: u8, increase: bool) -> Result<String, String> {
+        static COMMAND: &str = "volume";
 
         let sign = { if increase { '+' } else { '-' } };
 
         let command = format!("{} {}{}", COMMAND, sign, interval);
+
+        println!("{}", &command);
 
         self.stream.command(&command);
 
