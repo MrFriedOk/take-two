@@ -26,7 +26,11 @@ impl Stream {
         let formatted = format!("{command}\n");
         let command_bytes = formatted.as_bytes();
         self.writer.write_all(command_bytes).await?;
-        loop {}
+        loop {
+            let mut line = String::new();
+            self.reader.read_line(&mut line).await?;
+            println!("{line}");
+        }
         Ok(())
     }
 }
