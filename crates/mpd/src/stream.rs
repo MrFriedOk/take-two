@@ -67,11 +67,12 @@ impl Stream {
     ) -> std::io::Result<Vec<(String, String)>> {
         match self.try_command(command).await {
             Err(error) => match error {
-                other_timeout => {
+                Error::Timeout => {
                     let stream = Self::connect(addr, stdout).await.unwrap();
                     let lines = self.try_command(command).await.unwrap();
                     return Ok(lines);
                 }
+                other => Err(Error::Io),
             },
             Ok(lines) => return Ok(lines),
         }
