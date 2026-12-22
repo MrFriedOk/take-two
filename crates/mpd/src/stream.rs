@@ -9,6 +9,11 @@ use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 
 use crate::mpd::{ACK, OK};
 
+enum Error<'a> {
+    Ack(&'a str),
+    Timeout,
+}
+
 pub struct Stream {
     writer: OwnedWriteHalf,
     reader: BufReader<OwnedReadHalf>,
@@ -39,7 +44,12 @@ impl Stream {
         })
     }
 
-    pub async fn command(&mut self, command: &str) -> std::io::Result<Vec<(String, String)>> {
+    pub async fn command(&mut self, command: &str) -> std::io::Result<Vec<String, String>> {}
+
+    pub async fn try_command(
+        &mut self,
+        command: &str,
+    ) -> Result<Vec<(String, String)>, Box<dyn std::error::Error>> {
         let formatted = format!("{command}\n");
         let command_bytes = formatted.as_bytes();
         self.writer.write_all(command_bytes).await?;
@@ -51,12 +61,10 @@ impl Stream {
 
             let line = line.trim_end().to_string();
 
-            if line.is_empty() {
-                println!("empty")
-            }
+            if line.is_empty() {}
 
             if line.starts_with(ACK) {
-                return Err(std::io::Error::other(line));
+                return Err(Error::Ack(ACK).into());
             }
 
             if line == OK {
