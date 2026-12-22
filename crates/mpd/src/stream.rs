@@ -12,6 +12,13 @@ use crate::mpd::{ACK, OK};
 enum Error<'a> {
     Ack(&'a str),
     Timeout,
+    Io(std::io::Error),
+}
+
+impl<'a> From<std::io::Error> for Error<'a> {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
 }
 
 pub struct Stream {
@@ -44,12 +51,13 @@ impl Stream {
         })
     }
 
-    pub async fn command(&mut self, command: &str) -> std::io::Result<Vec<String, String>> {}
+    pub async fn command(&mut self, command: &str) -> std::io::Result<Vec<String, String>> {
+        match self.try_command(command).await {
+            Err()
+        }
+    }
 
-    pub async fn try_command(
-        &mut self,
-        command: &str,
-    ) -> Result<Vec<(String, String)>, Box<dyn std::error::Error>> {
+    pub async fn try_command(&mut self, command: &str) -> Result<Vec<(String, String)>, Error> {
         let formatted = format!("{command}\n");
         let command_bytes = formatted.as_bytes();
         self.writer.write_all(command_bytes).await?;
@@ -61,10 +69,12 @@ impl Stream {
 
             let line = line.trim_end().to_string();
 
-            if line.is_empty() {}
+            if line.is_empty() {
+                return Err(Error::Timeout);
+            }
 
             if line.starts_with(ACK) {
-                return Err(Error::Ack(ACK).into());
+                return Err(Error::Ack(ACK));
             }
 
             if line == OK {
