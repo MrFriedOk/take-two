@@ -15,6 +15,14 @@ pub struct Mpd {
     //status: Status,
 }
 
+pub struct Volume(u8);
+
+impl Volume {
+    pub fn from_pair(pair: &(String,String)) -> Option<u8> {
+
+    }
+}
+
 impl Mpd {
     pub fn new(stream: Stream) -> Self {
         //let status = Status::from(&stream.command())
@@ -34,6 +42,8 @@ impl Mpd {
         static COMMAND: &str = "getvol";
 
         let lines = self.stream.command(COMMAND).await?;
+
+        let vol = Volume::from_pair(lines.iter().filter(|(key,value)| !key.is_empty() || !value.is_empty()))
 
         Ok(1)
     }

@@ -48,6 +48,7 @@ impl Stream {
         loop {
             let mut line = String::new();
             self.reader.read_line(&mut line).await?;
+
             let line = line.trim_end().to_string();
 
             if line.starts_with(ACK) {

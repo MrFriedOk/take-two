@@ -41,7 +41,14 @@ async fn commands(line: String, mpd: &mut Mpd) -> Result<String, String> {
                 .getvol()
                 .await
                 .map(|vol| vol.to_string())
-                .map_err(|err| err.to_string());
+                .map_err(|_| String::from("failed to get vol"));
+        }
+        "status" => {
+            return mpd
+                .status()
+                .await
+                .map(|status| format!("{status:?}"))
+                .map_err(|_| String::from("failed to get status"));
         }
         _ => Err(String::from("bad input!")),
     }
