@@ -22,7 +22,7 @@ impl Status {
                 .map(|value| value.as_str())
         };
         Self {
-            elapsed: get("elapsed").map(|str| str.parse().ok()),
+            elapsed: get("elapsed").and_then(|str| str.parse().ok()),
             duration: get("duration"),
             volume: Some(23),
             state: State::Pause,
