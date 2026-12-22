@@ -2,6 +2,7 @@ use std::io::ErrorKind::UnexpectedEof;
 use std::io::StdoutLock;
 
 use std::io::Write;
+use std::sync::mpsc::RecvTimeoutError::Timeout;
 
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
@@ -51,9 +52,21 @@ impl Stream {
         })
     }
 
-    pub async fn command(&mut self, command: &str) -> std::io::Result<Vec<String, String>> {
+    pub async fn command(
+        &mut self,
+        command: &str,
+        addr: &str,
+        stdout: &mut StdoutLock<'_>,
+    ) -> std::io::Result<Vec<String, String>> {
         match self.try_command(command).await {
-            Err()
+            Err(error) => match error {
+                Timeout => {
+                    let stream = Self::connect(addr, stdout).await?;
+                    self.try_command(command).await?;
+                }
+                _ => (),
+            },
+            Ok(lines) => return Ok(lines),
         }
     }
 
