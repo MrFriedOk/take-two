@@ -1,5 +1,4 @@
 use std::error::Error;
-use std::io::ErrorKind::UnexpectedEof;
 
 use crate::status::Status;
 use crate::stream::Stream;
@@ -25,9 +24,9 @@ impl Mpd {
         for line in &lines {
             println!("{line}");
         }
-        let Some(status) = Status::from_pairs(lines) else {
-            panic!()
-        };
-        Ok(status)
+
+        let status = Status::from_pairs(lines);
+
+        status.ok_or("no status".into())
     }
 }
