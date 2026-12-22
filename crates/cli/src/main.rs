@@ -2,8 +2,8 @@ use std::error::Error;
 
 use mpd::mpd::Mpd;
 use mpd::stream::Stream;
+use std::io::Write;
 use tokio::io::AsyncWriteExt;
-
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
     static PORT: &str = "6600";
@@ -14,7 +14,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let stream = Stream::connect(addr, &mut stdout).await?;
     let mut mpd = Mpd::new(stream);
-    mpd.status().await?;
+    let status = mpd.status().await?;
+
+    writeln!(&mut stdout, "{status:?}")?;
 
     //let mut stdout = stdout();
     //stdout.write_all(b"").await?;

@@ -1,3 +1,4 @@
+use crate::status::Status;
 use crate::stream::Stream;
 
 pub const ACK: &str = "ACK";
@@ -14,6 +15,9 @@ impl Mpd {
     pub async fn status(&mut self) -> Result<Status, std::io::Error> {
         let command = "status";
         let lines = self.stream.command(command).await?;
+        for line in lines.to_owned() {
+            println!("{line}");
+        }
         Ok(Status::from_pairs(lines))
     }
 }
