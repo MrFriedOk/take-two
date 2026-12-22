@@ -1,6 +1,7 @@
 use std::error::Error;
 use std::io::StdoutLock;
 use std::num::ParseIntError;
+use std::path::Path;
 
 use crate::status::{State, Status};
 use crate::stream::Stream;
@@ -20,6 +21,19 @@ pub struct Mpd<'a> {
     stream: Stream,
     //status: Status,
     addr: &'a str,
+}
+
+pub struct Track<'a> {
+    file: &'a Path,
+}
+
+impl<'a> Track<'a> {
+    pub fn from_pair(pair: &'a (String, String)) -> Self {
+        let (_, value) = pair;
+        Self {
+            file: Path::new(value),
+        }
+    }
 }
 
 pub struct Volume(u8);
@@ -113,11 +127,17 @@ impl<'a> Mpd<'a> {
         }
     }
 
-    pub async fn listall(&mut self) -> Result<String, String> {
+    pub async fn listall(&mut self) -> Result<Vec<Track>, String> {
         static COMMAND: &str = "listall";
 
         match self.stream.command(COMMAND, &self.addr).await {
-            Ok(lines) => Ok(lines),
+            Ok(lines) => {
+                let result = lines
+                    .into_iter()
+                    .map(|pair| Track::from_pair(&pair))
+                    .collect::<Vec<Track>>();
+                Ok(result)
+            }
             Err(_) => Err(String::from("couldn't listall")),
         }
     }
