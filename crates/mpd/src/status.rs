@@ -14,12 +14,12 @@ pub struct Status {
 }
 
 impl Status {
-    pub fn from_pairs(pairs: Vec<String>) -> Option<Self> {
+    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Option<Self> {
         let get = |key_ref: &str| {
             pairs
                 .iter()
-                .find(|key| key_ref == *key)
-                .map(|value| value.as_str())
+                .find(|(key, _)| *key == key_ref)
+                .map(|(_, value)| value.as_str())
         };
         Some(Self {
             elapsed: get("elapsed").and_then(|str| str.parse().ok()),

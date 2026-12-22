@@ -39,7 +39,7 @@ impl Stream {
         })
     }
 
-    pub async fn command(&mut self, command: &str) -> std::io::Result<Vec<String>> {
+    pub async fn command(&mut self, command: &str) -> std::io::Result<Vec<(String, String)>> {
         let formatted = format!("{command}\n");
         let command_bytes = formatted.as_bytes();
         self.writer.write_all(command_bytes).await?;
@@ -58,7 +58,9 @@ impl Stream {
                 return Ok(lines);
             }
 
-            lines.push(line);
+            if let Some((key, value)) = line.split_once(":") {
+                lines.push((key.to_string(), value.to_string().replace(" ", "")));
+            };
         }
     }
 }

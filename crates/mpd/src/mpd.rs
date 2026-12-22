@@ -22,10 +22,10 @@ impl Mpd {
         let command = "status";
         let lines = self.stream.command(command).await?;
         for line in &lines {
-            println!("{line}");
+            println!("{line:?}");
         }
 
-        let status = Status::from_pairs(lines);
+        let status = Status::from_pairs(&lines);
 
         status.ok_or(ACK.into())
     }
