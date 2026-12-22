@@ -19,21 +19,22 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     for line in stdin.lines() {
         let out = match line {
-            Ok(string) => match input(string) {
+            Ok(string) => match output(string) {
                 Ok(str) => Some(str),
                 Err(str) => Some(str),
             },
             Err(error) => None,
         };
 
-
-
-        writeln!(&mut stdout, "{}",?;
+        match output(out) {
+            Ok(string) => writeln!(&mut stdout, "{string}"),
+            Err(string) => writeln!(&mut stdout, "{string}"),
+        };
     }
     Ok(())
 }
 
-fn output(line: Option<String>) -> Result<String, String> {
+fn output(line: String) -> Result<String, String> {
     let Some(line) = line else {
         return Err(String::from("unkown"));
     };
