@@ -34,7 +34,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-async fn commands(line: String, mpd: &mut Mpd) -> Result<String, String> {
+async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
     let parts = line.split_whitespace().collect::<Vec<&str>>();
     match parts.as_slice() {
         ["volume"] => {

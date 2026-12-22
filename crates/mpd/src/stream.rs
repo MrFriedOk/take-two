@@ -72,7 +72,7 @@ impl Stream {
                     let lines = self.try_command(command).await.unwrap();
                     return Ok(lines);
                 }
-                other => Err(Error::Io),
+                other => Err(std::io::Error::other("hi")),
             },
             Ok(lines) => return Ok(lines),
         }
