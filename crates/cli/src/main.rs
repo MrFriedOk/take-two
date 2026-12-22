@@ -19,26 +19,24 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     for line in stdin.lines() {
         let out = match line {
-            Ok(string) => match output(string) {
+            Ok(string) => match commands(string, &mut mpd) {
                 Ok(str) => Some(str),
                 Err(str) => Some(str),
             },
-            Err(error) => None,
+            Err(_) => None,
         };
 
-        match output(out) {
-            Ok(string) => writeln!(&mut stdout, "{string}"),
-            Err(string) => writeln!(&mut stdout, "{string}"),
+        match out {
+            Some(string) => writeln!(&mut stdout, "{string}"),
+            None => writeln!(&mut stdout, "unkown"),
         };
     }
     Ok(())
 }
 
-fn output(line: String) -> Result<String, String> {
-    let Some(line) = line else {
-        return Err(String::from("unkown"));
-    };
-    match line {
+fn commands(line: String, mpd: &mut Mpd) -> Result<String, String> {
+    match &line {
+        "getvol" => Ok(String::from(mpd.getvol()));
         _ => Err(String::from("bad input!")),
     }
 }
