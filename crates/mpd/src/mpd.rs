@@ -11,10 +11,9 @@ impl Mpd {
     pub fn new(stream: Stream) -> Self {
         Self { stream }
     }
-    pub async fn status(&mut self) -> Result<(), std::io::Error> {
+    pub async fn status(&mut self) -> Result<Status, std::io::Error> {
         let command = "status";
         let lines = self.stream.command(command).await?;
-        println!("{lines:?}");
-        Ok(())
+        Ok(Status::from_pairs(lines))
     }
 }
