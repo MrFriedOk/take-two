@@ -12,15 +12,21 @@ pub struct Stream {
 }
 
 impl Stream {
+    fn new(stream: TcpStream) -> Self {
+        let (reader, writer) = stream.into_split();
+        Self {
+            writer,
+            reader: BufReader::new(reader),
+        }
+    }
     pub async fn connect(addr: &str) -> tokio::io::Result<Self> {
         let stream = TcpStream::connect(addr).await?;
-        let (reader, writer) = stream.into_split();
 
-        let buffed = BufReader::new(reader);
+        let stream = Stream::new(stream);
 
         Ok(Self {
-            writer,
-            reader: buffed,
+            writer: stream.writer,
+            reader: stream.reader,
         })
     }
 
