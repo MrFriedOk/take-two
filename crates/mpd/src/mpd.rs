@@ -1,4 +1,5 @@
 use std::error::Error;
+use std::num::ParseIntError;
 
 use crate::status::Status;
 use crate::stream::Stream;
@@ -11,7 +12,7 @@ pub enum StatusError {
 }
 
 pub enum VolError {
-    NoPlaying
+    NoPlaying,
 }
 
 pub struct Mpd {
@@ -22,7 +23,9 @@ pub struct Mpd {
 pub struct Volume(u8);
 
 impl Volume {
-    pub fn from_pair(pair: &(String, String)) -> Option<u8> {}
+    pub fn from_pair(pair: &(String, String)) -> Result<u8, ParseIntError> {
+        pair.1.parse()
+    }
 }
 
 impl Mpd {
@@ -40,18 +43,24 @@ impl Mpd {
         status.ok_or(ACK.into())
     }
 
-    pub async fn getvol(&mut self) -> Result<u8, std::io::Error> {
+    pub async fn getvol(&mut self) -> Result<u8, String> {
         static COMMAND: &str = "getvol";
 
-        let lines = self.stream.command(COMMAND).await?;
+        let lines = self.stream.command(COMMAND).await.expect("getvol");
 
         let vol = lines
             .iter()
             .find(|(key, value)| !key.is_empty() || !value.is_empty());
 
-        let Some(keyed) = vol else {return Err(VolError::NoPlaying.into())}
+        let Some(keyed) = vol else {
+            return Err(String::from("no volume"));
+        };
 
-        Ok(1)
+        let Ok(result) = Volume::from_pair(keyed) else {
+            return Err(String::from("failed to getvol"));
+        };
+
+        Ok(result)
     }
 
     pub async fn vol(&mut self) -> Result<(), std::io::Error> {
