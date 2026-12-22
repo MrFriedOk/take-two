@@ -1,4 +1,5 @@
 use std::error::Error;
+use std::io::ErrorKind::UnexpectedEof;
 
 use crate::status::Status;
 use crate::stream::Stream;
@@ -21,11 +22,11 @@ impl Mpd {
     pub async fn status(&mut self) -> Result<Status, Box<dyn Error>> {
         let command = "status";
         let lines = self.stream.command(command).await?;
-        for line in lines.to_owned() {
+        for line in &lines {
             println!("{line}");
         }
         let Some(status) = Status::from_pairs(lines) else {
-            return Err(StatusError::None);
+            panic!()
         };
         Ok(status)
     }
