@@ -27,6 +27,6 @@ impl Mpd {
 
         let status = Status::from_pairs(lines);
 
-        status.ok_or("no status".into())
+        status.ok_or(ACK.into())
     }
 }

@@ -25,7 +25,7 @@ impl Status {
             elapsed: get("elapsed").and_then(|str| str.parse().ok()),
             duration: get("duration").and_then(|str| str.parse().ok()),
             volume: get("volume").and_then(|str| str.parse().ok()),
-            state: match get("state").unwrap() {
+            state: match get("state")? {
                 "pause" => State::Pause,
                 "play" => State::Play,
                 "stop" => State::Stop,
