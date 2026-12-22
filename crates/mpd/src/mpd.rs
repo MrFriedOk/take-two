@@ -1,5 +1,8 @@
 use crate::stream::Stream;
 
+pub const ACK: &str = "ACK";
+pub const OK: &str = "OK";
+
 pub struct Mpd {
     stream: Stream,
 }
