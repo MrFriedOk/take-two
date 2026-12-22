@@ -63,8 +63,14 @@ impl Mpd {
         Ok(result)
     }
 
-    pub async fn vol(&mut self) -> Result<(), std::io::Error> {
-        static COMMAND: &str = "status";
+    pub async fn setvol(&mut self, interval: u8, increase: bool) -> Result<(), String> {
+        static COMMAND: &str = "setvol";
+
+        let sign = { if increase { '+' } else { '-' } };
+
+        let command = format!("{} {}{}", COMMAND, sign, interval);
+
+        println!("{command}");
 
         Ok(())
     }
