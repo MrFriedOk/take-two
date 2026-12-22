@@ -7,6 +7,9 @@ pub enum State {
 
 #[derive(Debug)]
 pub struct Status {
+    elapsed: Option<f32>,
+    duration: Option<f32>,
+    volume: Option<u32>
     state: State,
 }
 
@@ -16,4 +19,5 @@ impl Status {
             state: State::Pause,
         }
     }
+
 }
