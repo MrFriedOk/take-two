@@ -15,7 +15,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let mut stdin = stdin().lock();
 
     let stream = Stream::connect(addr, &mut stdout).await?;
-    let mut mpd = Mpd::new(stream);
+    let mut mpd = Mpd::new(stream, &addr, &mut stdout);
 
     for line in stdin.lines() {
         let out = match line {

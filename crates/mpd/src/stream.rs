@@ -1,7 +1,7 @@
-use std::io::ErrorKind::UnexpectedEof;
 use std::io::StdoutLock;
 
 use std::io::Write;
+use std::sync::mpsc::RecvTimeoutError;
 use std::sync::mpsc::RecvTimeoutError::Timeout;
 
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -10,6 +10,7 @@ use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 
 use crate::mpd::{ACK, OK};
 
+#[derive(Debug)]
 enum Error<'a> {
     Ack(&'a str),
     Timeout,
@@ -19,6 +20,12 @@ enum Error<'a> {
 impl<'a> From<std::io::Error> for Error<'a> {
     fn from(error: std::io::Error) -> Self {
         Self::Io(error)
+    }
+}
+
+impl<'a> From<RecvTimeoutError> for Error<'a> {
+    fn from(_: RecvTimeoutError) -> Self {
+        Self::Timeout
     }
 }
 
@@ -60,9 +67,9 @@ impl Stream {
     ) -> std::io::Result<Vec<(String, String)>> {
         match self.try_command(command).await {
             Err(error) => match error {
-                Timeout => {
-                    let stream = Self::connect(addr, stdout).await?;
-                    let lines = self.try_command(command).await?;
+                other_timeout => {
+                    let stream = Self::connect(addr, stdout).await.unwrap();
+                    let lines = self.try_command(command).await.unwrap();
                     return Ok(lines);
                 }
             },
