@@ -67,7 +67,7 @@ impl Stream {
         match self.try_command(command).await {
             Err(error) => match error {
                 Error::Timeout => {
-                    let stream = Self::connect(addr).await.unwrap();
+                    let stream = Self::connect(addr).await?;
                     let lines = self.try_command(command).await.unwrap();
                     return Ok(lines);
                 }
