@@ -19,7 +19,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     for line in stdin.lines() {
         let out = match line {
-            Ok(string) => match commands(string, &mut mpd) {
+            Ok(string) => match commands(string, &mut mpd).await {
                 Ok(str) => Some(str),
                 Err(str) => Some(str),
             },
@@ -34,9 +34,15 @@ async fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn commands(line: String, mpd: &mut Mpd) -> Result<String, String> {
-    match &line {
-        "getvol" => Ok(String::from(mpd.getvol()));
+async fn commands(line: String, mpd: &mut Mpd) -> Result<String, String> {
+    match &*line {
+        "getvol" => {
+            return mpd
+                .getvol()
+                .await
+                .map(|vol| vol.to_string())
+                .map_err(|err| err.to_string());
+        }
         _ => Err(String::from("bad input!")),
     }
 }
