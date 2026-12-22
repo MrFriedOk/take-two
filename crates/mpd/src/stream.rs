@@ -42,7 +42,7 @@ impl Stream {
             reader: BufReader::new(reader),
         }
     }
-    pub async fn connect(addr: &str, stdout: &mut StdoutLock<'_>) -> tokio::io::Result<Self> {
+    pub async fn connect(addr: &str) -> tokio::io::Result<Self> {
         let stream = TcpStream::connect(addr).await?;
 
         let mut stream = Stream::new(stream);
@@ -51,7 +51,7 @@ impl Stream {
 
         stream.reader.read_line(&mut greeting).await?;
 
-        writeln!(stdout, "{greeting}")?;
+        println!("{greeting}");
 
         Ok(Self {
             writer: stream.writer,
@@ -63,12 +63,11 @@ impl Stream {
         &mut self,
         command: &str,
         addr: &str,
-        stdout: &mut StdoutLock<'_>,
     ) -> std::io::Result<Vec<(String, String)>> {
         match self.try_command(command).await {
             Err(error) => match error {
                 Error::Timeout => {
-                    let stream = Self::connect(addr, stdout).await.unwrap();
+                    let stream = Self::connect(addr).await.unwrap();
                     let lines = self.try_command(command).await.unwrap();
                     return Ok(lines);
                 }

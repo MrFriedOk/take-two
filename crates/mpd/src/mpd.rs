@@ -20,7 +20,6 @@ pub struct Mpd<'a> {
     stream: Stream,
     //status: Status,
     addr: &'a str,
-    stdout: &'a mut StdoutLock<'a>,
 }
 
 pub struct Volume(u8);
@@ -32,21 +31,14 @@ impl Volume {
 }
 
 impl<'a> Mpd<'a> {
-    pub fn new(stream: Stream, addr: &'a str, stdout: &'a mut StdoutLock<'a>) -> Self {
+    pub fn new(stream: Stream, addr: &'a str) -> Self {
         //let status = Status::from(&stream.command())
-        Self {
-            stream,
-            addr,
-            stdout,
-        }
+        Self { stream, addr }
     }
     pub async fn status(&mut self) -> Result<Status, Box<dyn Error>> {
         static COMMAND: &str = "status";
 
-        let lines = self
-            .stream
-            .command(COMMAND, &self.addr, &mut self.stdout)
-            .await?;
+        let lines = self.stream.command(COMMAND, &self.addr).await?;
 
         let status = Status::from_pairs(&lines);
 
@@ -58,7 +50,7 @@ impl<'a> Mpd<'a> {
 
         let lines = self
             .stream
-            .command(COMMAND, &self.addr, &mut self.stdout)
+            .command(COMMAND, &self.addr)
             .await
             .expect("getvol");
 
@@ -90,9 +82,7 @@ impl<'a> Mpd<'a> {
 
         let command = format!("{} {}", COMMAND, delta);
 
-        self.stream
-            .command(&command, &self.addr, &mut self.stdout)
-            .await;
+        self.stream.command(&command, &self.addr).await;
 
         let vol = self.getvol().await?;
 
@@ -104,11 +94,7 @@ impl<'a> Mpd<'a> {
 
         let command = format!("{COMMAND} {index}");
 
-        match self
-            .stream
-            .command(&command, &self.addr, &mut self.stdout)
-            .await
-        {
+        match self.stream.command(&command, &self.addr).await {
             Ok(_) => Ok(String::from("")),
             Err(_) => Err(String::from("couldn't play")),
         }
@@ -121,11 +107,7 @@ impl<'a> Mpd<'a> {
             return Err(String::from("nothing playing"));
         }
 
-        match self
-            .stream
-            .command(COMMAND, &self.addr, &mut self.stdout)
-            .await
-        {
+        match self.stream.command(COMMAND, &self.addr).await {
             Ok(_) => Ok(String::from("")),
             Err(_) => Err(String::from("couldn't ")),
         }
