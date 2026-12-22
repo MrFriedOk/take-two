@@ -1,8 +1,8 @@
-use std::error::Error;
+use std::{error::Error, io::BufRead};
 
 use mpd::mpd::Mpd;
 use mpd::stream::Stream;
-use std::io::Write;
+use std::io::{Write, stdin};
 use tokio::io::AsyncWriteExt;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -11,15 +11,15 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let addr: &str = &format!("{}:{}", IP, PORT);
 
     let mut stdout = std::io::stdout().lock();
+    let mut buffer = String::new();
+    let mut stdin = stdin().lock();
 
     let stream = Stream::connect(addr, &mut stdout).await?;
     let mut mpd = Mpd::new(stream);
-    let status = mpd.status().await?;
 
-    writeln!(&mut stdout, "{status:?}")?;
-
-    //let mut stdout = stdout();
-    //stdout.write_all(b"").await?;
+    for line in stdin.lines() {
+        println!("hi");
+    }
 
     Ok(())
 }
