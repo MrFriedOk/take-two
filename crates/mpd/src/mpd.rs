@@ -109,7 +109,16 @@ impl<'a> Mpd<'a> {
 
         match self.stream.command(COMMAND, &self.addr).await {
             Ok(_) => Ok(String::from("")),
-            Err(_) => Err(String::from("couldn't ")),
+            Err(_) => Err(String::from("couldn't toggle")),
+        }
+    }
+
+    pub async fn listall(&mut self) -> Result<String, String> {
+        static COMMAND: &str = "listall";
+
+        match self.stream.command(COMMAND, &self.addr).await {
+            Ok(lines) => Ok(lines),
+            Err(_) => Err(String::from("couldn't listall")),
         }
     }
 }

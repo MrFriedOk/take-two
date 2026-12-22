@@ -65,6 +65,7 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
         }
         ["play"] => return mpd.play(0).await,
         ["toggle"] => return mpd.toggle().await,
+        ["listall"] => return mpd.listall().await,
         _ => Err(String::from("bad input!")),
     }
 }

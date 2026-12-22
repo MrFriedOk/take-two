@@ -51,7 +51,7 @@ impl Stream {
 
         stream.reader.read_line(&mut greeting).await?;
 
-        println!("{greeting}");
+        //println!("{greeting}");
 
         Ok(Self {
             writer: stream.writer,
