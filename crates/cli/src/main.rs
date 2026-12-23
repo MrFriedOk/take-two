@@ -102,6 +102,11 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
             .await
             .map(|_| String::from(""))
             .map_err(|_| String::from("couldn't stop mpd")),
+        ["song"] => mpd
+            .current_song()
+            .await
+            .map(|_| String::from("hi"))
+            .map_err(|_| String::from("coudln't get song info")),
         _ => Err(String::from("bad input!")),
     }
 }
