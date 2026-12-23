@@ -28,7 +28,7 @@ pub struct Track<'a> {
 }
 
 impl<'a> Track<'a> {
-    pub fn from_pair(pair: &'a (String, String)) -> Self {
+    pub fn from_pair(pair: &(&str, &str)) -> Self {
         let (_, value) = pair;
         Self {
             file: Path::new(value),
@@ -127,7 +127,7 @@ impl<'a> Mpd<'a> {
         }
     }
 
-    pub async fn listall(&mut self) -> Result<Vec<Track>, String> {
+    pub async fn listall(&mut self) -> Result<Vec<Track<'a>>, String> {
         static COMMAND: &str = "listall";
 
         let command = self.stream.command(COMMAND, &self.addr).await;
@@ -137,9 +137,11 @@ impl<'a> Mpd<'a> {
             Err(_) => return Err(String::from("couldn't listall")),
         };
 
-        Ok(result
-            .into_iter()
-            .map(|pair| Track::from_pair(&pair))
-            .collect::<Vec<Track>>())
+        let tracks = result
+            .iter()
+            .map(|(key, value)| Track::from_pair(&(&*key, &*value)))
+            .collect::<Vec<Track>>();
+
+        Ok(tracks)
     }
 }
