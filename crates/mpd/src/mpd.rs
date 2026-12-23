@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::io::StdoutLock;
 use std::num::ParseIntError;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::status::{State, Status};
 use crate::stream::Stream;
@@ -23,14 +23,14 @@ pub struct Mpd<'a> {
     addr: &'a str,
 }
 
-pub struct Track<'a> {
-    file: &'a Path,
+pub struct Track {
+    file: PathBuf,
 }
 
-impl<'a> Track<'a> {
+impl Track {
     pub fn from_pair(pair: &(String, String)) -> Self {
         let (_, value) = &pair;
-        let file = Path::new(&value);
+        let file = PathBuf::from(value);
         Self { file }
     }
 }
@@ -126,7 +126,7 @@ impl<'a> Mpd<'a> {
         }
     }
 
-    pub async fn listall(&mut self) -> Result<Vec<Track<'a>>, String> {
+    pub async fn listall(&mut self) -> Result<Vec<Track>, String> {
         static COMMAND: &str = "listall";
 
         let command = self.stream.command(COMMAND, &self.addr).await;
