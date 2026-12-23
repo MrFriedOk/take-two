@@ -121,10 +121,23 @@ impl<'a> Mpd<'a> {
         arg: &str,
         offset: Option<u64>,
     ) -> Result<Picture, PictureError> {
-        static READPIC: &str = "readpicture";
-        static ALBUMART: &str = "albumart";
+        static READ_PIC: &str = "readpicture";
+        static ALBUM_ART: &str = "albumart";
+
+        let read_pic = format!("{READ_PIC} d");
+        let album_art = format!("{ALBUM_ART} d");
 
         let offset = offset.unwrap_or_default();
+
+        match self.stream.command(&read_pic, &self.addr).await {
+            Ok(pairs) => println!("{pairs:?}"),
+            Err(_) => match self.stream.command(&album_art, &self.addr).await {
+                Ok(pairs) => println!("{pairs:?}"),
+                Err(error) => eprintln!("{error}"),
+            },
+        }
+
+        Ok(Picture::new())
     }
 
     pub async fn status(&mut self) -> std::io::Result<Status> {
