@@ -24,13 +24,13 @@ pub struct Mpd<'a> {
 }
 
 pub struct Track {
-    file: PathBuf,
+    file: Box<Path>,
 }
 
 impl Track {
     pub fn from_pair(pair: &(String, String)) -> Self {
         let (_, value) = &pair;
-        let file = PathBuf::from(value);
+        let file = PathBuf::from(value).into_boxed_path();
         Self { file }
     }
 }
