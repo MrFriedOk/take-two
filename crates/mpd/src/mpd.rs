@@ -58,7 +58,7 @@ impl<'a> Mpd<'a> {
         Self { stream, addr }
     }
 
-    pub async fn update(&mut self, all: bool) -> std::io::Result<()> {
+    pub async fn update(&mut self, all: bool, arg: Option<&str>) -> std::io::Result<()> {
         static COMMAND: &str = "update";
 
         self.stream.command(COMMAND, &self.addr).await?;

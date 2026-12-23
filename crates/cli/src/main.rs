@@ -77,7 +77,17 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
                 })
                 .map_err(|_| String::from("coudln't listall"));
         }
-        ["update"] => return mpd.update(true).await,
+        ["update", arg] => {
+            let arg = { if arg.is_empty() { None } else { Some(arg) } };
+            return mpd
+                .update(true, arg)
+                .await
+                .map(|_| String::from(""))
+                .map_err(|_| {
+                    let error = { if arg.is_none() { "" } else { &format!("{arg}") } };
+                    String::from(error)
+                });
+        }
         _ => Err(String::from("bad input!")),
     }
 }
