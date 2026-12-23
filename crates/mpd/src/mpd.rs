@@ -28,11 +28,10 @@ pub struct Track<'a> {
 }
 
 impl<'a> Track<'a> {
-    pub fn from_pair(pair: &(&str, &str)) -> Self {
-        let (_, value) = pair;
-        Self {
-            file: Path::new(value),
-        }
+    pub fn from_pair(pair: &(String, String)) -> Self {
+        let (_, value) = &pair;
+        let file = Path::new(&value);
+        Self { file }
     }
 }
 
@@ -139,7 +138,7 @@ impl<'a> Mpd<'a> {
 
         let tracks = result
             .iter()
-            .map(|(key, value)| Track::from_pair(&(&*key, &*value)))
+            .map(|pair| Track::from_pair(pair))
             .collect::<Vec<Track>>();
 
         Ok(tracks)
