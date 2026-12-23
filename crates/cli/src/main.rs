@@ -96,6 +96,12 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
             .await
             .map(|pic| pic.json().expect("serialize"))
             .map_err(|_| String::from("couldn't get picture")),
+
+        ["stop"] => mpd
+            .stop()
+            .await
+            .map(|_| String::from(""))
+            .map_err(|_| String::from("couldn't stop mpd")),
         _ => Err(String::from("bad input!")),
     }
 }

@@ -147,6 +147,14 @@ impl<'a> Mpd<'a> {
         Ok(Picture::new())
     }
 
+    pub async fn stop(&mut self) -> std::io::Result<()> {
+        static COMMAND: &str = "stop";
+
+        self.stream.command(COMMAND, &self.addr).await?;
+
+        Ok(())
+    }
+
     pub async fn status(&mut self) -> std::io::Result<Status> {
         static COMMAND: &str = "status";
 
