@@ -25,20 +25,24 @@ pub enum PictureError {
     Serialize,
 }
 
+#[derive(Serialize)]
 pub enum MimeType {
     Image(Image),
     Text(Text),
     Application(Application),
 }
 
+#[derive(Serialize)]
 pub enum Text {
     Plain(Box<str>),
 }
 
+#[derive(Serialize)]
 pub enum Application {
     Json,
 }
 
+#[derive(Serialize)]
 pub enum Image {
     Png,
     Jpeg,
@@ -55,6 +59,7 @@ pub struct Track {
     file: Box<Path>,
 }
 
+#[derive(Serialize)]
 pub struct Picture {
     size: u64,
     mime_type: Option<MimeType>,
@@ -96,6 +101,12 @@ impl Picture {
             bytes,
         }
     }
+
+    pub fn json(&self) -> Result<String, serde_json::Error> {
+        let pretty = json!(&self);
+
+        to_string(&pretty)
+    }
 }
 
 impl<'a> Mpd<'a> {
@@ -116,18 +127,14 @@ impl<'a> Mpd<'a> {
         Ok(())
     }
 
-    pub async fn picture(
-        &mut self,
-        arg: &str,
-        offset: Option<u64>,
-    ) -> Result<Picture, PictureError> {
+    pub async fn picture(&mut self, arg: &str, offset: &str) -> Result<Picture, PictureError> {
         static READ_PIC: &str = "readpicture";
         static ALBUM_ART: &str = "albumart";
 
-        let read_pic = format!("{READ_PIC} d");
-        let album_art = format!("{ALBUM_ART} d");
+        let offset = offset.parse::<u64>().expect("bad offset");
 
-        let offset = offset.unwrap_or_default();
+        let read_pic = format!("{READ_PIC} {arg} {offset}");
+        let album_art = format!("{ALBUM_ART} {arg} {offset}");
 
         match self.stream.command(&read_pic, &self.addr).await {
             Ok(pairs) => println!("{pairs:?}"),
