@@ -26,6 +26,20 @@ pub enum PictureError {
 }
 
 pub enum MimeType {
+    Image(Image),
+    Text(Text),
+    Application(Application),
+}
+
+pub enum Text {
+    Plain(Box<str>),
+}
+
+pub enum Application {
+    Json,
+}
+
+pub enum Image {
     Png,
     Jpeg,
 }
