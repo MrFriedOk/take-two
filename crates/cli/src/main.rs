@@ -80,7 +80,7 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
         ["update", arg] => {
             let arg = { if arg.is_empty() { None } else { Some(*arg) } };
             return mpd
-                .update(true, arg)
+                .update(arg)
                 .await
                 .map(|_| String::from(""))
                 .map_err(|_| {
