@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
+use crate::song::{Song, Track};
 use crate::status::{State, Status};
 use crate::stream::Stream;
 

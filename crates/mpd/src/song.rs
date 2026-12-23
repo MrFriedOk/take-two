@@ -3,19 +3,25 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, to_string};
 
-pub struct Song {}
+pub struct Song {
+    track: Track,
+    real_uri: Box<Path>,
+}
 
-impl Song {}
+impl Song {
+    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {}
+
+    fn first_to_track(pair: &(String, String)) -> Track {}
+}
 
 #[derive(Serialize)]
 pub struct Track {
-    file: Box<Path>,
+    file: Box<str>,
 }
 
 impl Track {
     pub fn from_pair(pair: &(String, String)) -> Self {
-        let (_, value) = &pair;
-        let file = PathBuf::from(value).into_boxed_path();
+        let file: Box<str> = "".into();
         Self { file }
     }
 
