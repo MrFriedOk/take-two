@@ -25,7 +25,7 @@ pub enum PictureError {
     Serialize,
 }
 
-pub enum Type {
+pub enum MimeType {
     Png,
     Jpeg,
 }
@@ -43,7 +43,9 @@ pub struct Track {
 
 pub struct Picture {
     size: u64,
-    mime_type: Option<Type>,
+    mime_type: Option<MimeType>,
+    binary: u64, //ngl i dont really know what this is
+    bytes: Box<[u8]>,
 }
 
 impl Track {
@@ -67,6 +69,21 @@ impl Volume {
     }
 }
 
+impl Picture {
+    pub fn new() -> Self {
+        let size = 0;
+        let mime_type = None;
+        let binary = 0;
+        let bytes: Box<[u8]> = Vec::from([1]).into_boxed_slice();
+        Self {
+            size,
+            mime_type,
+            binary,
+            bytes,
+        }
+    }
+}
+
 impl<'a> Mpd<'a> {
     pub fn new(stream: Stream, addr: &'a str) -> Self {
         //let status = Status::from(&stream.command())
@@ -85,7 +102,16 @@ impl<'a> Mpd<'a> {
         Ok(())
     }
 
-    pub async fn picture(&mut self) -> Result<Picture, Error> {}
+    pub async fn picture(
+        &mut self,
+        arg: &str,
+        offset: Option<u64>,
+    ) -> Result<Picture, PictureError> {
+        static READPIC: &str = "readpicture";
+        static ALBUMART: &str = "albumart";
+
+        let offset = offset.unwrap_or_default();
+    }
 
     pub async fn status(&mut self) -> std::io::Result<Status> {
         static COMMAND: &str = "status";

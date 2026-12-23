@@ -91,6 +91,11 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
                     }
                 });
         }
+        ["picture", arg] => mpd
+            .picture(arg)
+            .await
+            .map(|pic| format!("{pic:?}"))
+            .map_err(|_| String::from("couldn't get picture")),
         _ => Err(String::from("bad input!")),
     }
 }
