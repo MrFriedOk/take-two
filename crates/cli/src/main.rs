@@ -47,8 +47,8 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
         ["status"] => {
             return mpd
                 .status()
-                .await
-                .map(|status| format!("{status:?}"))
+                .await?
+                .map(|status| status.json())
                 .map_err(|_| String::from("failed to get status"));
         }
 

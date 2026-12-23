@@ -1,11 +1,14 @@
-#[derive(Debug, PartialEq)]
+use serde::Serialize;
+use serde_json::{json, to_string_pretty};
+
+#[derive(Serialize, PartialEq)]
 pub enum State {
     Stop,
     Play,
     Pause,
 }
 
-#[derive(Debug)]
+#[derive(Serialize)]
 pub struct Status {
     pub elapsed: Option<f32>,
     pub duration: Option<f32>,
@@ -34,5 +37,11 @@ impl Status {
                 _ => return None,
             },
         })
+    }
+
+    pub fn json(&self) -> Result<String, serde_json::Error> {
+        let pretty = json!(&self);
+
+        to_string_pretty(&pretty)
     }
 }

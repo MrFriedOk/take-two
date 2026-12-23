@@ -38,7 +38,7 @@ impl Track {
         Self { file }
     }
 
-    pub fn json(&self) -> Result<String, serde-serde_json::Error> {
+    pub fn json(&self) -> Result<String, serde_json::Error> {
         let pretty = json!(&self);
         to_string_pretty(&pretty)
     }
@@ -57,7 +57,7 @@ impl<'a> Mpd<'a> {
         //let status = Status::from(&stream.command())
         Self { stream, addr }
     }
-    pub async fn status(&mut self) -> Result<Status, Box<dyn Error>> {
+    pub async fn status(&mut self) -> std::io::Result<Status> {
         static COMMAND: &str = "status";
 
         let lines = self.stream.command(COMMAND, &self.addr).await?;
