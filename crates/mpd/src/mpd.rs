@@ -130,15 +130,16 @@ impl<'a> Mpd<'a> {
     pub async fn listall(&mut self) -> Result<Vec<Track>, String> {
         static COMMAND: &str = "listall";
 
-        match self.stream.command(COMMAND, &self.addr).await {
-            Ok(lines) => {
-                let result = lines
-                    .into_iter()
-                    .map(|pair| Track::from_pair(&pair))
-                    .collect::<Vec<Track>>();
-                Ok(result)
-            }
-            Err(_) => Err(String::from("couldn't listall")),
-        }
+        let command = self.stream.command(COMMAND, &self.addr).await;
+
+        let result = match command {
+            Ok(lines) => lines,
+            Err(_) => return Err(String::from("couldn't listall")),
+        };
+
+        Ok(result
+            .into_iter()
+            .map(|pair| Track::from_pair(&pair))
+            .collect::<Vec<Track>>())
     }
 }
