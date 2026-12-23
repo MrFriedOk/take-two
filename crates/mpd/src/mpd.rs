@@ -3,6 +3,9 @@ use std::io::StdoutLock;
 use std::num::ParseIntError;
 use std::path::{Path, PathBuf};
 
+use serde::Serialize;
+use serde_json::{json, to_string_pretty};
+
 use crate::status::{State, Status};
 use crate::stream::Stream;
 
@@ -23,6 +26,7 @@ pub struct Mpd<'a> {
     addr: &'a str,
 }
 
+#[derive(Serialize)]
 pub struct Track {
     file: Box<Path>,
 }
@@ -32,6 +36,11 @@ impl Track {
         let (_, value) = &pair;
         let file = PathBuf::from(value).into_boxed_path();
         Self { file }
+    }
+
+    pub fn json(&self) -> Result<String, serde-serde_json::Error> {
+        let pretty = json!(&self);
+        to_string_pretty(&pretty)
     }
 }
 
