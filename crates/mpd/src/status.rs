@@ -1,5 +1,5 @@
 use serde::Serialize;
-use serde_json::{json, to_string_pretty};
+use serde_json::{json, to_string, to_string_pretty};
 
 #[derive(Serialize, PartialEq)]
 pub enum State {
@@ -42,6 +42,6 @@ impl Status {
     pub fn json(&self) -> Result<String, serde_json::Error> {
         let pretty = json!(&self);
 
-        to_string_pretty(&pretty)
+        to_string(&pretty)
     }
 }

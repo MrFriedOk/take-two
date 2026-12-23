@@ -77,6 +77,7 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
                 })
                 .map_err(|_| String::from("coudln't listall"));
         }
+        ["update"] => return mpd.update(true).await,
         _ => Err(String::from("bad input!")),
     }
 }

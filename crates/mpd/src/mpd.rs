@@ -4,7 +4,7 @@ use std::num::ParseIntError;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use serde_json::{json, to_string_pretty};
+use serde_json::{json, to_string, to_string_pretty};
 
 use crate::status::{State, Status};
 use crate::stream::Stream;
@@ -40,7 +40,7 @@ impl Track {
 
     pub fn json(&self) -> Result<String, serde_json::Error> {
         let pretty = json!(&self);
-        to_string_pretty(&pretty)
+        to_string(&pretty)
     }
 }
 
@@ -57,6 +57,15 @@ impl<'a> Mpd<'a> {
         //let status = Status::from(&stream.command())
         Self { stream, addr }
     }
+
+    pub async fn update(&mut self, all: bool) -> std::io::Result<()> {
+        static COMMAND: &str = "update";
+
+        self.stream.command(COMMAND, &self.addr).await?;
+
+        Ok(())
+    }
+
     pub async fn status(&mut self) -> std::io::Result<Status> {
         static COMMAND: &str = "status";
 
