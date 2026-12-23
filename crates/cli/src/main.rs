@@ -47,8 +47,8 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
         ["status"] => {
             return mpd
                 .status()
-                .await?
-                .map(|status| status.json())
+                .await
+                .map(|status| status.json().expect("serialize"))
                 .map_err(|_| String::from("failed to get status"));
         }
 
@@ -65,7 +65,18 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
         }
         ["play"] => return mpd.play(0).await,
         ["toggle"] => return mpd.toggle().await,
-        ["listall"] => return mpd.listall().await,
+        ["listall"] => {
+            return mpd
+                .listall()
+                .await
+                .map(|tracks| {
+                    tracks
+                        .iter()
+                        .map(|track| track.json().expect("serialize"))
+                        .collect::<String>()
+                })
+                .map_err(|_| String::from("coudln't listall"));
+        }
         _ => Err(String::from("bad input!")),
     }
 }

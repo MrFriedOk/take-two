@@ -64,7 +64,7 @@ impl<'a> Mpd<'a> {
 
         let status = Status::from_pairs(&lines);
 
-        status.ok_or(ACK.into())
+        status.ok_or(std::io::Error::other("couldn't get status"))
     }
 
     pub async fn getvol(&mut self) -> Result<u8, String> {
