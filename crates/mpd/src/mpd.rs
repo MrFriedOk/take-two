@@ -20,6 +20,16 @@ pub enum VolError {
     NoPlaying,
 }
 
+pub enum PictureError {
+    NoPicture,
+    Serialize,
+}
+
+pub enum Type {
+    Png,
+    Jpeg,
+}
+
 pub struct Mpd<'a> {
     stream: Stream,
     //status: Status,
@@ -29,6 +39,11 @@ pub struct Mpd<'a> {
 #[derive(Serialize)]
 pub struct Track {
     file: Box<Path>,
+}
+
+pub struct Picture {
+    size: u64,
+    mime_type: Option<Type>,
 }
 
 impl Track {
@@ -62,12 +77,15 @@ impl<'a> Mpd<'a> {
         static COMMAND: &str = "update";
 
         let arg = arg.unwrap_or_default();
+
         let command = format!("{COMMAND} {arg}");
 
         self.stream.command(&command, &self.addr).await?;
 
         Ok(())
     }
+
+    pub async fn picture(&mut self) -> Result<Picture, Error> {}
 
     pub async fn status(&mut self) -> std::io::Result<Status> {
         static COMMAND: &str = "status";
