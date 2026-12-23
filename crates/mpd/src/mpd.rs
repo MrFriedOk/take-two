@@ -1,5 +1,3 @@
-use std::error::Error;
-use std::io::StdoutLock;
 use std::num::ParseIntError;
 use std::path::{Path, PathBuf};
 
@@ -55,29 +53,11 @@ pub struct Mpd<'a> {
 }
 
 #[derive(Serialize)]
-pub struct Track {
-    file: Box<Path>,
-}
-
-#[derive(Serialize)]
 pub struct Picture {
     size: u64,
     mime_type: Option<MimeType>,
     binary: u64, //ngl i dont really know what this is
     bytes: Box<[u8]>,
-}
-
-impl Track {
-    pub fn from_pair(pair: &(String, String)) -> Self {
-        let (_, value) = &pair;
-        let file = PathBuf::from(value).into_boxed_path();
-        Self { file }
-    }
-
-    pub fn json(&self) -> Result<String, serde_json::Error> {
-        let pretty = json!(&self);
-        to_string(&pretty)
-    }
 }
 
 pub struct Volume(u8);
@@ -243,17 +223,12 @@ impl<'a> Mpd<'a> {
         }
     }
 
-    pub async fn listall(&mut self) -> Result<Vec<Track>, String> {
+    pub async fn listall(&mut self) -> std::io::Result<Vec<Track>> {
         static COMMAND: &str = "listall";
 
-        let command = self.stream.command(COMMAND, &self.addr).await;
+        let command = self.stream.command(COMMAND, &self.addr).await?;
 
-        let result = match command {
-            Ok(lines) => lines,
-            Err(_) => return Err(String::from("couldn't listall")),
-        };
-
-        let tracks = result
+        let tracks = command
             .iter()
             .map(|pair| Track::from_pair(pair))
             .collect::<Vec<Track>>();
