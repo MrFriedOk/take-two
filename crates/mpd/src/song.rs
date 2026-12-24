@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use serde_json::{json, to_string};
+use serde_json::{json, to_string, to_string_pretty};
 
 #[derive(Serialize)]
 #[serde(rename_all = "PascalCase")]
@@ -34,9 +34,39 @@ impl Song {
         let first = pairs.first().expect("should be lines here"); //redundant
         //*looking*, but it's FIIIIIIIIIIIINEEE
         let path_buf = PathBuf::from(get("RealUri"));
+        let last_modified = get("Last-Modified").into_boxed_str();
+        let added = get("Added").into_boxed_str();
+        let format = get("Format").into_boxed_str();
+        let artist = get("Artist").into_boxed_str();
+        let album_artist = get("AlbumArtist").into_boxed_str();
+        let title = get("Title").into_boxed_str();
+        let album = get("Album").into_boxed_str();
+        let track = get("Track").parse().expect("should have been an id");
+        let date = get("Date").into_boxed_str();
+        let genre = get("Genre").into_boxed_str();
+        let disc = get("Disc").parse().expect("should have been an id");
+        let time = get("Disc").parse().expect("should have been a valid time");
+        let duration = get("Disc").parse().expect("should have been a valid time");
+        let pos = get("Pos").parse().expect("should have been a valid time");
+        let id = get("Id").parse().expect("should have been an id");
         Self {
-            track: Track::first_to_track(first),
+            file: Track::first_to_track(first),
             real_uri: path_buf.into_boxed_path(),
+            last_modified,
+            added,
+            format,
+            artist,
+            album_artist,
+            title,
+            album,
+            track,
+            date,
+            genre,
+            disc,
+            time,
+            duration,
+            pos,
+            id
         }
     }
 
