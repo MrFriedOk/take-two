@@ -10,8 +10,9 @@ pub struct Song {
 
 impl Song {
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
-        println!("{pairs:?}");
-        let path_buf = PathBuf::from("s");
+        let get = |key_ref: &str| pairs.iter().find(|(key, _)| key == key_ref);
+        println!("{:?}", get("RealUri"));
+        let path_buf = PathBuf::from("f");
         let first = pairs.first().expect("should be lines here");
         Self {
             track: Track::first_to_track(first),
