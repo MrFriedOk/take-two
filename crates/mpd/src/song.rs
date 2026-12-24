@@ -11,10 +11,11 @@ pub struct Song {
 
 impl Song {
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
-        let get = |key_ref: &str| pairs.iter().find(|(key, _)| key == key_ref);
-        println!("{:?}", get("RealUri"));
-        let path_buf = PathBuf::from("f");
-        let first = pairs.first().expect("should be lines here");
+        let get = |key_ref: &str| pairs.iter().find(|(key, _)| key == key_ref).expect("should be a line here").1.clone();
+
+        let first = pairs.first().expect("should be lines here"); //redundant
+        //*looking*, but it's FIIIIIIIIIIIINEEE
+        let path_buf = PathBuf::from(get("RealUri"));
         Self {
             track: Track::first_to_track(first),
             real_uri: path_buf.into_boxed_path(),
