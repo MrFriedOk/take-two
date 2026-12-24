@@ -1,7 +1,11 @@
 use eframe::{NativeOptions, run_native};
 use egui_extras::install_image_loaders;
 
-fn main() {
+pub mod gui;
+
+use gui::TakeTwo;
+
+fn main() -> eframe::Result {
     let options = NativeOptions {
         ..Default::default()
     };
@@ -9,6 +13,9 @@ fn main() {
     run_native(
         "take-two",
         options,
-        Box::new(|context| install_image_loaders(&context.egui_ctx); Ok(Box::Setup::default())),
+        Box::new(|context| {
+            install_image_loaders(&context.egui_ctx);
+            Ok(Box::<TakeTwo>::default())
+        }),
     )
 }
