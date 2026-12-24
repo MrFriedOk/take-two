@@ -4,9 +4,27 @@ use serde::Serialize;
 use serde_json::{json, to_string};
 
 #[derive(Serialize)]
+#[serde(rename_all = "PascalCase")]
 pub struct Song {
-    track: Track,
+    #[serde(rename = "snake_case")]
+    #[serde(flatten)]
+    file: Track,
     real_uri: Box<Path>,
+    last_modified: Box<str>,
+    added: Box<str>,
+    format: Box<str>,
+    artist: Box<str>,
+    album_artist: Box<str>,
+    title: Box<str>,
+    album: Box<str>,
+    track: u32,
+    date: Box<str>,
+    genre: Box<str>,
+    disc: u32,
+    time: u32,
+    duration: f32,
+    pos: f32,
+    id: u32
 }
 
 impl Song {
