@@ -83,6 +83,11 @@ impl Picture {
         }
     }
 
+    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
+        
+        Picture::new()
+    }
+
     pub fn json(&self) -> Result<String, serde_json::Error> {
         let pretty = json!(&self);
 
@@ -117,11 +122,11 @@ impl<'a> Mpd<'a> {
         let read_pic = format!("{READ_PIC} {arg} {offset}");
         let album_art = format!("{ALBUM_ART} {arg} {offset}");
 
-        match self.stream.command(&read_pic, &self.addr).await {
-            Ok(pairs) => println!("{pairs:?}"),
+        let picture = match self.stream.command(&read_pic, &self.addr).await {
+            Ok(pairs) => Picture::from_pairs(&pairs),
             Err(_) => match self.stream.command(&album_art, &self.addr).await {
-                Ok(pairs) => println!("{pairs:?}"),
-                Err(error) => eprintln!("{error}"),
+                Ok(pairs) => Picture::from_pairs(&pairs),
+                Err(_) => return Err(PictureError::NoPicture),
             },
         }
 
