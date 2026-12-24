@@ -84,7 +84,7 @@ impl Picture {
     }
 
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
-        
+        println!("{pairs:?}");
         Picture::new()
     }
 
@@ -99,6 +99,22 @@ impl<'a> Mpd<'a> {
     pub fn new(stream: Stream, addr: &'a str) -> Self {
         //let status = Status::from(&stream.command())
         Self { stream, addr }
+    }
+
+    pub async fn next(&mut self) -> std::io::Result<()> {
+        static COMMAND: &str = "next";
+
+        self.stream.command(COMMAND, &self.addr).await?;
+
+        Ok(())
+    }
+
+    pub async fn prev(&mut self) -> std::io::Result<()> {
+        static COMMAND: &str = "previous";
+
+        self.stream.command(COMMAND, &self.addr).await?;
+
+        Ok(())
     }
 
     pub async fn update(&mut self, arg: Option<&str>) -> std::io::Result<()> {
@@ -128,9 +144,9 @@ impl<'a> Mpd<'a> {
                 Ok(pairs) => Picture::from_pairs(&pairs),
                 Err(_) => return Err(PictureError::NoPicture),
             },
-        }
+        };
 
-        Ok(Picture::new())
+        Ok(picture)
     }
 
     pub async fn current_song(&mut self) -> std::io::Result<Song> {

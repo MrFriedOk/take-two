@@ -107,6 +107,17 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
             .await
             .map(|song| song.json().expect("serialize"))
             .map_err(|_| String::from("coudln't get song info")),
+
+        ["next"] => mpd
+            .next()
+            .await
+            .map(|_| String::from(""))
+            .map_err(|_| String::from("couldn't go next")),
+        ["prev"] => mpd
+            .prev()
+            .await
+            .map(|_| String::from(""))
+            .map_err(|_| String::from("couldn't go previous")),
         _ => Err(String::from("bad input!")),
     }
 }
