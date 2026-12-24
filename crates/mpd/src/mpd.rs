@@ -129,6 +129,14 @@ impl<'a> Mpd<'a> {
         Ok(())
     }
 
+    pub async fn playlist(&mut self) -> std::io::Result<()> {
+        static COMMAND: &str = "playlistinfo";
+
+        let lines = self.stream.command(COMMAND, &self.addr).await?;
+
+        Ok(())
+    }
+
     pub async fn picture(&mut self, arg: &str, offset: &str) -> Result<Picture, PictureError> {
         static READ_PIC: &str = "readpicture";
         static ALBUM_ART: &str = "albumart";

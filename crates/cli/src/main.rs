@@ -91,6 +91,13 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
                     }
                 });
         }
+        ["update"] => {
+            return mpd
+                .update(None)
+                .await
+                .map(|_| String::from(""))
+                .map_err(|_| String::from("coudln't update all"));
+        }
         ["picture", arg, offset] => mpd
             .picture(arg, offset)
             .await
@@ -118,6 +125,11 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
             .await
             .map(|_| String::from(""))
             .map_err(|_| String::from("couldn't go previous")),
+        ["playlist"] => mpd
+            .playlist()
+            .await
+            .map(|playlist| String::from("hi"))
+            .map_err(|_| String::from("couldn't get playlist")),
         _ => Err(String::from("bad input!")),
     }
 }
