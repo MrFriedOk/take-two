@@ -128,14 +128,14 @@ impl<'a> Mpd<'a> {
         Ok(Picture::new())
     }
 
-    pub async fn current_song(&mut self) -> std::io::Result<()> {
+    pub async fn current_song(&mut self) -> std::io::Result<Song> {
         static COMMAND: &str = "currentsong";
 
         let lines = self.stream.command(COMMAND, &self.addr).await?;
 
-        println!("{lines:?}");
+        let song = Song::from_pairs(&lines);
 
-        Ok(())
+        Ok(song)
     }
 
     pub async fn stop(&mut self) -> std::io::Result<()> {

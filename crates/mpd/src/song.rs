@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, to_string};
 
+#[derive(Serialize)]
 pub struct Song {
     track: Track,
     real_uri: Box<Path>,
@@ -18,6 +19,12 @@ impl Song {
             track: Track::first_to_track(first),
             real_uri: path_buf.into_boxed_path(),
         }
+    }
+
+    pub fn json(&self) -> serde_json::Result<String> {
+        let pretty = json!(&self);
+
+        to_string(&pretty)
     }
 }
 
