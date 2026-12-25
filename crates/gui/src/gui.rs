@@ -1,4 +1,7 @@
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{
+    Arc,
+    mpsc::{Receiver, Sender, channel},
+};
 
 use eframe::Frame;
 use egui::{CentralPanel, Color32, Context, ScrollArea, TextStyle, Ui, Visuals};
@@ -21,7 +24,7 @@ pub struct TakeTwo {
     dark: bool,
     panel: Rgb,
     status: Option<Status>,
-    songs: Vec<Track>,
+    songs: Option<Arc<Vec<Track>>>,
     tx: Option<Sender<Command>>,
     rx: Option<Receiver<Event>>,
 }
@@ -40,7 +43,7 @@ impl Default for TakeTwo {
             dark: false,
             status: None,
             panel: Rgb(10, 10, 10),
-            songs: Vec::new(),
+            songs: None,
             tx: None,
             rx: None,
         }
