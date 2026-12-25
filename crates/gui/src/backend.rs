@@ -22,20 +22,23 @@ impl Backend {
     }
 
     #[tokio::main]
-    pub async fn init(&self) -> std::io::Result<()> {
+    pub async fn init(&mut self) -> std::io::Result<()> {
         static ADDR: &str = "127.0.0.1:6600";
 
         let stream = Stream::connect(&ADDR).await?;
 
-        let mpd = Mpd::new(stream, ADDR);
+        let mut mpd = Mpd::new(stream, ADDR);
 
-        loop {
-            println!("no freeze?");
-            thread::sleep_ms(1000);
-        }
+        self.load_tracks(mpd);
 
         Ok(())
     }
 
-    async fn load_tracks(&mut self) {}
+    async fn load_tracks(&mut self, mut mpd: Mpd<'_>) -> std::io::Result<()> {
+        let tracks = mpd.listall().await?;
+
+        println!("{}", "hi");
+
+        Ok(())
+    }
 }
