@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
-use crate::song::{Song, Track};
+use crate::song::{Song, SongError, Track};
 use crate::status::{State, Status};
 use crate::stream::Stream;
 
@@ -157,12 +157,12 @@ impl<'a> Mpd<'a> {
         Ok(picture)
     }
 
-    pub async fn current_song(&mut self) -> std::io::Result<Song> {
+    pub async fn current_song(&mut self) -> Result<Song, SongError> {
         static COMMAND: &str = "currentsong";
 
         let lines = self.stream.command(COMMAND, &self.addr).await?;
 
-        let song = Song::from_pairs(&lines);
+        let song = Song::from_pairs(&lines)?;
 
         Ok(song)
     }

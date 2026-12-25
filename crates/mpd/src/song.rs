@@ -27,8 +27,15 @@ pub struct Song {
     id: u32
 }
 
-enum SongError {
+pub enum SongError {
     NoPlaying,
+    Io(std::io::Error),
+}
+
+impl From<std::io::Error> for SongError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
 }
 
 impl Song {
