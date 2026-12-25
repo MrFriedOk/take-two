@@ -97,7 +97,6 @@ impl Picture {
 
 impl<'a> Mpd<'a> {
     pub fn new(stream: Stream, addr: &'a str) -> Self {
-        //let status = Status::from(&stream.command())
         Self { stream, addr }
     }
 

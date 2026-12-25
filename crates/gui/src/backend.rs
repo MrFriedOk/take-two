@@ -29,7 +29,7 @@ impl Backend {
 
         let mut mpd = Mpd::new(stream, ADDR);
 
-        self.load_tracks(mpd);
+        self.load_tracks(mpd).await?;
 
         Ok(())
     }
@@ -37,7 +37,12 @@ impl Backend {
     async fn load_tracks(&mut self, mut mpd: Mpd<'_>) -> std::io::Result<()> {
         let tracks = mpd.listall().await?;
 
-        println!("{}", "hi");
+        let pretty = tracks
+            .iter()
+            .map(|track| track.json().expect("serialize"))
+            .collect::<Vec<String>>();
+
+        println!("{pretty:?}");
 
         Ok(())
     }
