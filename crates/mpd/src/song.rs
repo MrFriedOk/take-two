@@ -33,7 +33,7 @@ enum SongError {
 
 impl Song {
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Result<Self, SongError> {
-        let get = |key_ref: &str| -> Result<&String, SongError> {pairs.iter().find(|(key, _)| key == key_ref).ok_or(SongError::NoPlaying).map(|ok| &ok.1)};
+        let get = |key_ref: &str| -> Result<String, SongError> {pairs.iter().find(|(key, _)| key == key_ref).ok_or(SongError::NoPlaying).map(|ok| ok.1.clone())};
 
         let first = pairs.first().expect("should be lines here"); //redundant
         //*looking*, but it's FIIIIIIIIIIIINEEE
@@ -53,6 +53,7 @@ impl Song {
         let duration = get("Disc")?.parse().expect("should have been a valid time");
         let pos = get("Pos")?.parse().expect("should have been a valid time");
         let id = get("Id")?.parse().expect("should have been an id");
+        Ok(
         Self {
             file: Track::first_to_track(first),
             real_uri: path_buf.into_boxed_path(),
@@ -71,7 +72,7 @@ impl Song {
             duration,
             pos,
             id
-        }
+        })
     }
 
     pub fn json(&self) -> serde_json::Result<String> {

@@ -1,8 +1,11 @@
+use std::sync::mpsc::{Receiver, Sender, channel};
+
 use eframe::Frame;
 use egui::{CentralPanel, Color32, Context, ScrollArea, TextStyle, Ui, Visuals};
 use mpd::{
     mpd::Mpd,
     song::{Song, Track},
+    status::Status,
     stream::Stream,
 };
 
@@ -17,18 +20,30 @@ impl Rgb {
 pub struct TakeTwo {
     dark: bool,
     panel: Rgb,
+    status: Option<Status>,
     songs: Vec<Track>,
-    client: Mpd,
+    rx: Receiver<Event>,
+    tx: Sender<Command>,
+}
+
+enum Event {
+    Status(Status),
+}
+
+enum Command {
+    Status,
 }
 
 impl Default for TakeTwo {
     fn default() -> Self {
-        static ADDRESS: &str = "127.0.0.1:6600";
-        let stream = Stream::connect(ADDRESS);
-        let client = Mpd::new(stream, stream);
+        let channel = channel().into();
         Self {
             dark: false,
+            status: None,
             panel: Rgb(10, 10, 10),
+            songs: Vec::new(),
+            rx: channel.1,
+            tx: channel.0,
         }
     }
 }
