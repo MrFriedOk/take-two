@@ -8,9 +8,7 @@ pub struct Backend {
 }
 
 impl Backend {
-    pub fn new() -> Self {
-        let (tx, rx) = channel();
-
+    pub fn new(tx: Sender<Event>, rx: Receiver<Command>) -> Self {
         Self { tx, rx }
     }
 }

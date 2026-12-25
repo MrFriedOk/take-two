@@ -15,6 +15,9 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
 
+    let (tx_c, rx_c) = channel::<Command>();
+    let (tx_e, rx_e) = channel::<Event>();
+
     run_native(
         "take-two",
         options,

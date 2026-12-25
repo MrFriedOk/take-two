@@ -22,8 +22,8 @@ pub struct TakeTwo {
     panel: Rgb,
     status: Option<Status>,
     songs: Vec<Track>,
-    rx: Receiver<Event>,
     tx: Sender<Command>,
+    rx: Receiver<Event>,
 }
 
 pub enum Event {
@@ -34,21 +34,17 @@ pub enum Command {
     Status,
 }
 
-impl Default for TakeTwo {
-    fn default() -> Self {
-        let (tx, rx): (Sender<Command>, Receiver<Event>) = channel();
+impl TakeTwo {
+    pub fn new(tx: Sender<Command>, rx: Receiver<Event>) -> Self {
         Self {
             dark: false,
             status: None,
             panel: Rgb(10, 10, 10),
             songs: Vec::new(),
-            rx,
             tx,
+            rx,
         }
     }
-}
-
-impl TakeTwo {
     fn style(&self, context: &Context) {
         context.set_visuals(Visuals {
             dark_mode: self.dark,
