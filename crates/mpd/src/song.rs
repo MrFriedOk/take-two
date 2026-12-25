@@ -27,9 +27,13 @@ pub struct Song {
     id: u32
 }
 
+enum SongError {
+    NoPlaying,
+}
+
 impl Song {
-    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
-        let get = |key_ref: &str| pairs.iter().find(|(key, _)| key == key_ref).expect("should be a line here").1.clone();
+    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Result<Self, SongError> {
+        let get = |key_ref: &str| pairs.iter().find(|(key, _)| key == key_ref).1.clone();
 
         let first = pairs.first().expect("should be lines here"); //redundant
         //*looking*, but it's FIIIIIIIIIIIINEEE

@@ -1,5 +1,6 @@
 use eframe::Frame;
 use egui::{CentralPanel, Color32, Context, ScrollArea, Ui, UiKind::ScrollArea, Visuals};
+use mpd::song::{Song, Track};
 
 struct Rgb(u8, u8, u8);
 
@@ -12,6 +13,7 @@ impl Rgb {
 pub struct TakeTwo {
     dark: bool,
     panel: Rgb,
+    songs: Vec<Track>
 }
 
 impl Default for TakeTwo {
