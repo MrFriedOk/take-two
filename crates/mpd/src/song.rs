@@ -33,26 +33,26 @@ enum SongError {
 
 impl Song {
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Result<Self, SongError> {
-        let get = |key_ref: &str| pairs.iter().find(|(key, _)| key == key_ref).1.clone();
+        let get = |key_ref: &str| -> Result<&String, SongError> {pairs.iter().find(|(key, _)| key == key_ref).ok_or(SongError::NoPlaying).map(|ok| &ok.1)};
 
         let first = pairs.first().expect("should be lines here"); //redundant
         //*looking*, but it's FIIIIIIIIIIIINEEE
-        let path_buf = PathBuf::from(get("RealUri"));
-        let last_modified = get("Last-Modified").into_boxed_str();
-        let added = get("Added").into_boxed_str();
-        let format = get("Format").into_boxed_str();
-        let artist = get("Artist").into_boxed_str();
-        let album_artist = get("AlbumArtist").into_boxed_str();
-        let title = get("Title").into_boxed_str();
-        let album = get("Album").into_boxed_str();
-        let track = get("Track").parse().expect("should have been an id");
-        let date = get("Date").into_boxed_str();
-        let genre = get("Genre").into_boxed_str();
-        let disc = get("Disc").parse().expect("should have been an id");
-        let time = get("Disc").parse().expect("should have been a valid time");
-        let duration = get("Disc").parse().expect("should have been a valid time");
-        let pos = get("Pos").parse().expect("should have been a valid time");
-        let id = get("Id").parse().expect("should have been an id");
+        let path_buf = PathBuf::from(get("RealUri")?);
+        let last_modified = get("Last-Modified")?.into_boxed_str();
+        let added = get("Added")?.into_boxed_str();
+        let format = get("Format")?.into_boxed_str();
+        let artist = get("Artist")?.into_boxed_str();
+        let album_artist = get("AlbumArtist")?.into_boxed_str();
+        let title = get("Title")?.into_boxed_str();
+        let album = get("Album")?.into_boxed_str();
+        let track = get("Track")?.parse().expect("should have been an id");
+        let date = get("Date")?.into_boxed_str();
+        let genre = get("Genre")?.into_boxed_str();
+        let disc = get("Disc")?.parse().expect("should have been an id");
+        let time = get("Disc")?.parse().expect("should have been a valid time");
+        let duration = get("Disc")?.parse().expect("should have been a valid time");
+        let pos = get("Pos")?.parse().expect("should have been a valid time");
+        let id = get("Id")?.parse().expect("should have been an id");
         Self {
             file: Track::first_to_track(first),
             real_uri: path_buf.into_boxed_path(),

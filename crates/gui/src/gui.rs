@@ -1,6 +1,10 @@
 use eframe::Frame;
-use egui::{CentralPanel, Color32, Context, ScrollArea, Ui, UiKind::ScrollArea, Visuals};
-use mpd::song::{Song, Track};
+use egui::{CentralPanel, Color32, Context, ScrollArea, TextStyle, Ui, Visuals};
+use mpd::{
+    mpd::Mpd,
+    song::{Song, Track},
+    stream::Stream,
+};
 
 struct Rgb(u8, u8, u8);
 
@@ -13,11 +17,15 @@ impl Rgb {
 pub struct TakeTwo {
     dark: bool,
     panel: Rgb,
-    songs: Vec<Track>
+    songs: Vec<Track>,
+    client: Mpd,
 }
 
 impl Default for TakeTwo {
     fn default() -> Self {
+        static ADDRESS: &str = "127.0.0.1:6600";
+        let stream = Stream::connect(ADDRESS);
+        let client = Mpd::new(stream, stream);
         Self {
             dark: false,
             panel: Rgb(10, 10, 10),
@@ -35,18 +43,22 @@ impl TakeTwo {
     }
 
     fn carousel(&mut self, ui: &mut Ui) {
-        let height = ui.text_style_height(&egui::TextStyle::Body);
+        let height = ui.text_style_height(&TextStyle::Body);
 
-        ScrollArea::horizontal().show_rows(ui, row_h, 5, |ui, range| );
+        ScrollArea::horizontal().show_rows(ui, height, 5, |ui, range| todo!());
     }
 
     fn list(&mut self, ui: &mut Ui) {
-        ScrollArea::vertical()
+        let height = ui.text_style_height(&TextStyle::Body);
+        ScrollArea::vertical().show_rows(ui, height, 5, |ui, range| todo!());
     }
+
+    fn update(&mut self) {}
 }
 
 impl eframe::App for TakeTwo {
     fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
+        self.update();
         self.style(ui.ctx());
         CentralPanel::default().show(ui, |ui| {
             ui.heading("take-two");
