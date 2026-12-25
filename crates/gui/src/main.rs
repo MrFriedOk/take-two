@@ -32,9 +32,7 @@ fn main() -> eframe::Result {
         Box::new(|context| {
             install_image_loaders(&context.egui_ctx);
 
-            let app = TakeTwo {
-                ..Default::default()
-            };
+            let app = TakeTwo::new(Arc::clone(&tracks), tx_c, rx_e);
 
             let boxed = Box::new(app);
 
