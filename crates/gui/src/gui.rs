@@ -1,5 +1,5 @@
 use eframe::Frame;
-use egui::{CentralPanel, Color32, Context, ScrollArea, Ui, Visuals};
+use egui::{CentralPanel, Color32, Context, ScrollArea, Ui, UiKind::ScrollArea, Visuals};
 
 struct Rgb(u8, u8, u8);
 
@@ -31,6 +31,16 @@ impl TakeTwo {
             ..Default::default()
         });
     }
+
+    fn carousel(&mut self, ui: &mut Ui) {
+        let height = ui.text_style_height(&egui::TextStyle::Body);
+
+        ScrollArea::horizontal().show_rows(ui, row_h, 5, |ui, range| );
+    }
+
+    fn list(&mut self, ui: &mut Ui) {
+        ScrollArea::vertical()
+    }
 }
 
 impl eframe::App for TakeTwo {
@@ -38,7 +48,6 @@ impl eframe::App for TakeTwo {
         self.style(ui.ctx());
         CentralPanel::default().show(ui, |ui| {
             ui.heading("take-two");
-            ScrollArea::both().show(ui, |ui| println!("hi"))
         });
     }
 }
