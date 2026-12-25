@@ -22,27 +22,28 @@ pub struct TakeTwo {
     panel: Rgb,
     status: Option<Status>,
     songs: Vec<Track>,
-    pub rx: Option<Receiver<Event>>,
-    pub tx: Option<Sender<Command>>,
+    rx: Receiver<Event>,
+    tx: Sender<Command>,
 }
 
-enum Event {
+pub enum Event {
     Status(Status),
 }
 
-enum Command {
+pub enum Command {
     Status,
 }
 
 impl Default for TakeTwo {
     fn default() -> Self {
+        let (tx, rx): (Sender<Command>, Receiver<Event>) = channel();
         Self {
             dark: false,
             status: None,
             panel: Rgb(10, 10, 10),
             songs: Vec::new(),
-            rx: None,
-            tx: None,
+            rx,
+            tx,
         }
     }
 }

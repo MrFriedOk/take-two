@@ -1,4 +1,4 @@
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{Receiver, Sender, channel};
 
 use eframe::{NativeOptions, run_native};
 use egui_extras::install_image_loaders;
@@ -8,12 +8,12 @@ pub mod gui;
 
 use gui::TakeTwo;
 
+use crate::gui::{Command, Event};
+
 fn main() -> eframe::Result {
     let options = NativeOptions {
         ..Default::default()
     };
-
-    let (sender, receiver) = channel();
 
     run_native(
         "take-two",
