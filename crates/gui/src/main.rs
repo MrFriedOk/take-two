@@ -34,8 +34,9 @@ fn main() -> eframe::Result {
 
     let backend = Backend::new(Arc::clone(&tracks), tx_e, rx_c);
 
-    spawn(|| {
-        backend.init();
+    spawn(move || -> std::io::Result<()> {
+        backend.init()?;
+        Ok(())
     });
 
     run_native(

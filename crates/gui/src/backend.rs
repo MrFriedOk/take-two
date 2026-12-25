@@ -1,6 +1,9 @@
-use std::sync::{
-    Arc,
-    mpsc::{Receiver, Sender, channel},
+use std::{
+    sync::{
+        Arc,
+        mpsc::{Receiver, Sender, channel},
+    },
+    thread,
 };
 
 use mpd::{mpd::Mpd, song::Track, stream::Stream};
@@ -25,7 +28,11 @@ impl Backend {
         let stream = Stream::connect(&ADDR).await?;
 
         let mpd = Mpd::new(stream, ADDR);
-        println!("hello from thread2 idk");
+
+        loop {
+            println!("no freeze?");
+            thread::sleep_ms(1000);
+        }
 
         Ok(())
     }
