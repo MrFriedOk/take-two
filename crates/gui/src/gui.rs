@@ -1,5 +1,5 @@
 use eframe::Frame;
-use egui::{CentralPanel, Color32, Context, Ui, Visuals};
+use egui::{CentralPanel, Color32, Context, ScrollArea, Ui, Visuals};
 
 struct Rgb(u8, u8, u8);
 
@@ -27,7 +27,7 @@ impl TakeTwo {
     fn style(&self, context: &Context) {
         context.set_visuals(Visuals {
             dark_mode: self.dark,
-            panel_fill: Color32::from_rgb(),
+            panel_fill: Color32::from_rgb(self.panel.0, self.panel.1, self.panel.2),
             ..Default::default()
         });
     }
@@ -36,6 +36,9 @@ impl TakeTwo {
 impl eframe::App for TakeTwo {
     fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
         self.style(ui.ctx());
-        CentralPanel::default().show(ui, |ui| ui.heading("take-two"));
+        CentralPanel::default().show(ui, |ui| {
+            ui.heading("take-two");
+            ScrollArea::both().show(ui, |ui| println!("hi"))
+        });
     }
 }
