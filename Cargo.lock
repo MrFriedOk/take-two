@@ -1406,6 +1406,7 @@ dependencies = [
  "egui",
  "egui_extras",
  "mpd",
+ "tokio",
 ]
 
 [[package]]

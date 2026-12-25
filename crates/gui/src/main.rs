@@ -1,6 +1,9 @@
-use std::sync::{
-    Arc,
-    mpsc::{Receiver, Sender, channel},
+use std::{
+    sync::{
+        Arc,
+        mpsc::{Receiver, Sender, channel},
+    },
+    thread::spawn,
 };
 
 use eframe::{NativeOptions, run_native};
@@ -12,7 +15,10 @@ pub mod gui;
 use gui::TakeTwo;
 use mpd::song::Track;
 
-use crate::gui::{Command, Event};
+use crate::{
+    backend::Backend,
+    gui::{Command, Event},
+};
 
 fn main() -> eframe::Result {
     let options = NativeOptions {
@@ -26,13 +32,19 @@ fn main() -> eframe::Result {
 
     let tracks = Arc::new(destination);
 
+    let backend = Backend::new(Arc::clone(&tracks), tx_e, rx_c);
+
+    spawn(|| {
+        backend.init();
+    });
+
     run_native(
         "take-two",
         options,
         Box::new(|context| {
             install_image_loaders(&context.egui_ctx);
 
-            let app = TakeTwo::new(Arc::clone(&tracks), tx_c, rx_e);
+            let app = TakeTwo::new(tracks, tx_c, rx_e);
 
             let boxed = Box::new(app);
 
