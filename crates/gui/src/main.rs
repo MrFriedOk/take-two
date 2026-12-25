@@ -24,7 +24,11 @@ fn main() -> eframe::Result {
         Box::new(|context| {
             install_image_loaders(&context.egui_ctx);
 
-            Ok(Box::<TakeTwo>::default())
+            const APP: TakeTwo = TakeTwo{
+               ..Default 
+            }
+
+            Ok(Box::<APP>::default())
         }),
     )
 }
