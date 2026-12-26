@@ -111,11 +111,11 @@ impl Stream {
         command: &str,
         addr: &str,
         seperator: &str,
-    ) -> Result<Vec<Vec<(String, String)>>, Error> {
+    ) -> std::io::Result<Vec<Vec<(String, String)>>> {
         let mut destination: Vec<Vec<(String, String)>> = Vec::new();
         let lines = self.command(command, addr).await?;
 
-        let seperated = lines.split(|(key, _)| key.contains(seperator));
+        let seperated = lines.split(|(key, _)| key.contains(seperator)).into();
 
         println!("{seperated:?}");
 

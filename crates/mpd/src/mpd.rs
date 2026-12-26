@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
-use crate::song::{Song, SongError, Track};
+use crate::song::{self, Song, SongError, Track};
 use crate::status::{State, Status};
 use crate::stream::Stream;
 
@@ -121,9 +121,17 @@ pub struct Playlist {
     songs: Vec<Song>,
 }
 
+enum PlaylistError {
+    Song(SongError),
+}
+
 impl Playlist {
-    fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
-        Self { songs: Vec::new() }
+    fn from_list(list: &Vec<Vec<(String, String)>>) -> Result<Self, PlaylistError> {
+        let songs = list
+            .iter()
+            .map(|pairs| Song::from_pairs(pairs)?)
+            .collect::<Vec<Song>>();
+        Ok(Self { songs })
     }
     pub fn json(&self) -> serde_json::Result<String> {
         let pretty = json!(&self);
@@ -205,7 +213,7 @@ impl<'a> Mpd<'a> {
             .command_seperated(COMMAND, &self.addr, SEPERATOR)
             .await?;
 
-        let playlist = Playlist::from_pairs(&Vec::new());
+        let playlist = Playlist::from_list(&lines)?;
 
         Ok(playlist)
     }
