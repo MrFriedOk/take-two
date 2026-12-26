@@ -88,8 +88,6 @@ impl Stream {
         loop {
             let line = self.read_line().await?;
 
-            println!("{line}");
-
             if line.is_empty() {
                 return Err(Error::Timeout);
             }
@@ -106,6 +104,18 @@ impl Stream {
                 lines.push((key.to_string(), value.to_string().replace(" ", "")));
             };
         }
+    }
+
+    pub async fn command_seperated(
+        &mut self,
+        command: &str,
+        addr: &str,
+        seperator: &str,
+    ) -> Result<Vec<Vec<(String, String)>>, Error> {
+        let mut destination: Vec<Vec<(String, String)>> = Vec::new();
+        let lines = self.command(command, addr).await?;
+
+        Ok(destination)
     }
 
     pub async fn write_all(&mut self, command: &str) -> std::io::Result<()> {

@@ -198,10 +198,14 @@ impl<'a> Mpd<'a> {
 
     pub async fn playlist(&mut self) -> std::io::Result<Playlist> {
         static COMMAND: &str = "playlistinfo";
+        static SEPERATOR: &str = "Id";
 
-        let lines = self.stream.command(COMMAND, &self.addr).await?;
+        let lines = self
+            .stream
+            .command_seperated(COMMAND, &self.addr, SEPERATOR)
+            .await?;
 
-        let playlist = Playlist::from_pairs(&lines);
+        let playlist = Playlist::from_pairs(&Vec::new());
 
         Ok(playlist)
     }
