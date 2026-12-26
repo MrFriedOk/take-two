@@ -134,17 +134,19 @@ impl Into<std::io::Error> for PlaylistError {
 
 impl Playlist {
     fn from_list(list: &Vec<Vec<(String, String)>>) -> Result<Self, PlaylistError> {
-        let songs = list
+        let mut songs = Vec::new();
+        let results = list
             .iter()
             .map(|pairs| -> Result<Song, SongError> { Song::from_pairs(pairs) })
             .collect::<Vec<Result<Song, SongError>>>();
 
-        for song in songs {
-            match song {
+        for result in results {
+            match result {
                 Err(song_error) => match song_error {
                     SongError::NoPlaying => return Err(PlaylistError::Song(SongError::NoPlaying)),
                     SongError::Io(error) => return Err(PlaylistError::Song(SongError::Io(error))),
                 },
+                Ok(song) => songs.push(song),
             }
         }
 
