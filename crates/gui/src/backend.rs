@@ -36,12 +36,13 @@ impl Backend {
     }
 
     async fn load_tracks(&mut self, mut mpd: Mpd<'_>) -> std::io::Result<()> {
+        let tracks = mpd.listall().await?;
+
         let mut destination = self.tracks.lock().expect("lock mutex");
 
-        mpd.listall()
-            .await?
-            .into_iter()
-            .map(|track| destination.push(track));
+        for track in tracks {
+            destination.push(track);
+        }
 
         Ok(())
     }

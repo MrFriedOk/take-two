@@ -67,16 +67,7 @@ impl TakeTwo {
         ScrollArea::vertical().show_rows(ui, height, 5, |ui, range| todo!());
     }
 
-    fn update(&mut self) {
-        let stuff = self
-            .tracks
-            .lock()
-            .expect("lock Mutex")
-            .iter()
-            .map(|track| track.json().expect("serialize"))
-            .collect::<Vec<String>>();
-        println!("{:?}", stuff);
-    }
+    fn update(&mut self) {}
 }
 
 impl eframe::App for TakeTwo {
