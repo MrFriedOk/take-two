@@ -32,10 +32,6 @@ pub struct TakeTwo {
     rx: Receiver<Event>,
 }
 
-pub enum Event {
-    Status(Status),
-}
-
 impl Display for Event {
     fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
         let mut write = |option: Option<String>| -> std::fmt::Result {
@@ -47,11 +43,6 @@ impl Display for Event {
             Event::Status(status) => write(status.json().ok()),
         }
     }
-}
-
-pub enum Command {
-    Status,
-    Play(Option<usize>),
 }
 
 impl TakeTwo {

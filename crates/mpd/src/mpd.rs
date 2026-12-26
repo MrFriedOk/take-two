@@ -11,6 +11,15 @@ use crate::stream::Stream;
 pub const ACK: &str = "ACK";
 pub const OK: &str = "OK";
 
+pub enum Command {
+    Status,
+    Play(Option<usize>),
+}
+
+pub enum Event {
+    Status(Status),
+}
+
 pub enum StatusError {
     None,
 }

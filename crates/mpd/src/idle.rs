@@ -1,4 +1,4 @@
-use std::{sync::mpsc::Sender, thread::sleep, time::Duration};
+use std::{thread::sleep, time::Duration};
 
 use tokio::task::yield_now;
 
@@ -8,17 +8,16 @@ pub const MIXER: &str = "mixer";
 pub const OUTPUT: &str = "output";
 pub const PLAYLIST: &str = "playlist";
 
-pub struct Idle<T> {
+pub struct Idle {
     subsystem: Box<str>,
-    tx: Sender<T>,
+    tx: Sender<Event>,
 }
 
-impl<T> Idle<T> {
-    pub fn new(subsystem: &str, tx: Sender<T>) -> Self {
+impl Idle {
+    pub fn new(subsystem: &str) -> Self {
         let subsystem = subsystem.to_string();
         Self {
             subsystem: subsystem.into_boxed_str(),
-            tx,
         }
     }
 
