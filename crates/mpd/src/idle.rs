@@ -27,6 +27,8 @@ impl Idle {
 
         let mut stream = Stream::connect(addr).await?;
 
+        stream.idle(command);
+
         //while let Ok(pairs) = stream.command(command, addr).await {
         //    match &*pairs.first().expect("should have been a thing here").0 {
         //        MIXER => println!("d"),

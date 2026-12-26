@@ -80,9 +80,7 @@ impl Stream {
     }
 
     pub async fn try_command(&mut self, command: &str) -> Result<Vec<(String, String)>, Error> {
-        let formatted = format!("{command}\n");
-        let command_bytes = formatted.as_bytes();
-        self.writer.write_all(command_bytes).await?;
+        self.write_all(command).await?;
 
         let mut lines = Vec::new();
         loop {
@@ -109,18 +107,22 @@ impl Stream {
         }
     }
 
-    pub async fn write_all(&mut self, arg: &str) -> std::io::Result<()> {
-        let formatted = format!("{arg}\n");
+    pub async fn write_all(&mut self, command: &str) -> std::io::Result<()> {
+        let formatted = format!("{command}\n");
         let bytes = formatted.as_bytes();
         self.writer.write_all(bytes).await?;
+        Ok(())
+    }
 
-        let mut lines: Vec<String> = Vec::new();
+    pub async fn read_line(&mut self) -> std::io::Result<String> {
+        let mut line = String::new();
+        let r = self.reader.read_line(&mut line).await?;
+        println!("{r}");
+        Ok(line.trim_end().to_string())
+    }
 
-        loop {
-            let mut line = String::new();
-            self.reader.read_line(&mut line).await?;
-
-            println!("{line}");
-        }
+    pub async fn idle(&mut self, command: &str) -> std::io::Result<()> {
+        self.write_all(command);
+        Ok(())
     }
 }
