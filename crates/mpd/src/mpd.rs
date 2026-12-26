@@ -171,6 +171,10 @@ impl<'a> Mpd<'a> {
         Ok(())
     }
 
+    pub async fn song(&mut self, arg: &str) -> Result<Song, SongError> {
+        todo!()
+    }
+
     pub async fn picture(&mut self, arg: &str, offset: &str) -> Result<Picture, PictureError> {
         static READ_PIC: &str = "readpicture";
         static ALBUM_ART: &str = "albumart";

@@ -68,8 +68,11 @@ impl TakeTwo {
         ScrollArea::vertical().show_rows(ui, height, guard.len(), |ui, range| {
             for track in guard.iter() {
                 ui.push_id(track.file.clone(), |ui| {
-                    ui.horizontal(|ui| {
-                        ui.label("hi");
+                    ui.vertical(|ui| {
+                        ui.image(track.image().to_image_source());
+                        ui.horizontal(|ui| {
+                            ui.label("hi");
+                        })
                     })
                 });
             }
