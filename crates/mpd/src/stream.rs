@@ -108,4 +108,19 @@ impl Stream {
             };
         }
     }
+
+    pub async fn write_all(&mut self, arg: &str) -> std::io::Result<()> {
+        let formatted = format!("{arg}\n");
+        let bytes = formatted.as_bytes();
+        self.writer.write_all(bytes).await?;
+
+        let mut lines: Vec<String> = Vec::new();
+
+        loop {
+            let mut line = String::new();
+            self.reader.read_line(&mut line).await?;
+
+            println!("{line}");
+        }
+    }
 }

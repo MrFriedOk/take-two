@@ -27,12 +27,12 @@ impl Idle {
 
         let mut stream = Stream::connect(addr).await?;
 
-        while let Ok(pairs) = stream.command(command, addr).await {
-            match &*pairs.first().expect("should have been a thing here").0 {
-                MIXER => println!("d"),
-                _ => (),
-            }
-        }
+        //while let Ok(pairs) = stream.command(command, addr).await {
+        //    match &*pairs.first().expect("should have been a thing here").0 {
+        //        MIXER => println!("d"),
+        //        _ => (),
+        //    }
+        //}
         Err(std::io::Error::other("command loop broke"))
     }
 }
