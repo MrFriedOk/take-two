@@ -26,9 +26,12 @@ use crate::{
 
 fn init_idles(tx: &Sender<Event>) {
     let subsystems = ["mixer", "playlist", "output"];
-    let idle_backends: [IdleBackend] = [for subsystem in subsystems {
-        IdleBackend::new(Idle::new(subsystem), tx.clone())
-    }];
+    let mut idle_backends: Vec<IdleBackend> = Vec::new();
+
+    for subsystem in subsystems {
+        let idle_backend = IdleBackend::new(Idle::new(subsystem), tx.clone());
+        idle_backends.push(idle_backend);
+    }
 }
 
 fn main() -> eframe::Result {
