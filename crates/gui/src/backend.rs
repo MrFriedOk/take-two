@@ -42,7 +42,7 @@ impl Backend {
                         };
                     }
                     Command::Play => {
-                        mpd.play(0).await?;
+                        mpd.play(None).await?;
                     }
                 },
                 Err(error) => match error {
