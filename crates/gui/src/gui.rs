@@ -64,6 +64,9 @@ impl TakeTwo {
             match self.rx.try_recv() {
                 Ok(event) => match event {
                     Event::Status(status) => println!("{}", status.json()?),
+                    Event::Idle(idle_event) => match idle_event {
+                        _ => (),
+                    },
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => break,

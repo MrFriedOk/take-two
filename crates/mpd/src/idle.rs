@@ -26,6 +26,15 @@ impl Idle {
     }
 
     pub async fn command(&self, addr: &str) -> std::io::Result<()> {
+        let send = |event: Event| {
+            let result = self.tx.send(event);
+
+            match result {
+                Ok(()) => (),
+                Err(send_error) => eprintln!("{send_error}"),
+            }
+        };
+
         let command = &*format!("idle {}", self.subsystem);
 
         let mut stream = Stream::connect(addr).await?;
@@ -34,7 +43,7 @@ impl Idle {
             for line in lines {
                 let (key, value) = line;
                 match &*value {
-                    MIXER => self.tx.send(Event::Idle(IdleEvent::Mixer))?,
+                    MIXER => send(Event::Idle(IdleEvent::Mixer)),
                     _ => continue,
                 };
             }
