@@ -1,3 +1,5 @@
+use std::{thread::sleep, time::Duration};
+
 use crate::stream::Stream;
 
 pub const MIXER: &str = "mixer";
@@ -19,6 +21,7 @@ impl Idle {
     pub async fn command(&self, addr: &str) -> std::io::Result<()> {
         loop {
             let Ok(mut stream) = Stream::connect(addr).await else {
+                sleep(Duration::from_secs(2));
                 continue;
             };
 
