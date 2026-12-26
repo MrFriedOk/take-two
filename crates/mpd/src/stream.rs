@@ -115,6 +115,10 @@ impl Stream {
         let mut destination: Vec<Vec<(String, String)>> = Vec::new();
         let lines = self.command(command, addr).await?;
 
+        for line in lines.clone() {
+            println!("{line:?}");
+        }
+
         let seperated = lines
             .split_inclusive(|(key, _)| key.contains(seperator))
             .collect::<Vec<&[(String, String)]>>();
