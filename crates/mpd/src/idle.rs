@@ -21,9 +21,11 @@ impl Idle {
 
         let command = &*format!("idle {}", self.subsystem);
 
-        println!("{command}");
+        let lines = stream.command(command, addr).await?;
 
-        stream.command(command, addr).await?;
+        for line in lines {
+            println!("{line:?}");
+        }
 
         Ok(())
     }
