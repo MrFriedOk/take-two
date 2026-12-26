@@ -1,8 +1,8 @@
-use std::{thread::sleep, time::Duration};
+use std::{sync::mpsc::Sender, thread::sleep, time::Duration};
 
 use tokio::task::yield_now;
 
-use crate::stream::Stream;
+use crate::{mpd::Event, stream::Stream};
 
 pub const MIXER: &str = "mixer";
 pub const OUTPUT: &str = "output";
@@ -14,10 +14,11 @@ pub struct Idle {
 }
 
 impl Idle {
-    pub fn new(subsystem: &str) -> Self {
+    pub fn new(subsystem: &str, tx: Sender<Event>) -> Self {
         let subsystem = subsystem.to_string();
         Self {
             subsystem: subsystem.into_boxed_str(),
+            tx,
         }
     }
 

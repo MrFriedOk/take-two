@@ -1,3 +1,4 @@
+use std::fmt::{Display, Formatter};
 use std::num::ParseIntError;
 use std::path::{Path, PathBuf};
 
@@ -10,6 +11,19 @@ use crate::stream::Stream;
 
 pub const ACK: &str = "ACK";
 pub const OK: &str = "OK";
+
+impl Display for Event {
+    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
+        let mut write = |option: Option<String>| -> std::fmt::Result {
+            let arg = &*option.unwrap_or_default();
+            writeln!(formatter, "Event: {arg}")
+        };
+
+        match self {
+            Event::Status(status) => write(status.json().ok()),
+        }
+    }
+}
 
 pub enum Command {
     Status,

@@ -1,15 +1,12 @@
-use std::{
-    fmt::{Display, Formatter},
-    sync::{
-        Arc, Mutex,
-        mpsc::{Receiver, Sender, TryRecvError, channel},
-    },
+use std::sync::{
+    Arc, Mutex,
+    mpsc::{Receiver, Sender, TryRecvError, channel},
 };
 
 use eframe::Frame;
 use egui::{CentralPanel, Color32, Context, Panel, ScrollArea, TextStyle, Ui, Visuals};
 use mpd::{
-    mpd::Mpd,
+    mpd::{Command, Event, Mpd},
     song::{Song, Track},
     status::Status,
     stream::Stream,
@@ -30,19 +27,6 @@ pub struct TakeTwo {
     tracks: Arc<Mutex<Vec<Track>>>,
     tx: Sender<Command>,
     rx: Receiver<Event>,
-}
-
-impl Display for Event {
-    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
-        let mut write = |option: Option<String>| -> std::fmt::Result {
-            let arg = &*option.unwrap_or_default();
-            writeln!(formatter, "Event: {arg}")
-        };
-
-        match self {
-            Event::Status(status) => write(status.json().ok()),
-        }
-    }
 }
 
 impl TakeTwo {
