@@ -122,7 +122,12 @@ impl Stream {
     }
 
     pub async fn idle(&mut self, command: &str) -> std::io::Result<()> {
-        self.write_all(command);
-        Ok(())
+        self.write_all(command).await?;
+
+        while let Ok(string) = self.read_line().await {
+            println!("{string}");
+        }
+
+        Err(std::io::Error::other("idle loop broken"))
     }
 }

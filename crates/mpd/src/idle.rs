@@ -27,7 +27,7 @@ impl Idle {
 
         let mut stream = Stream::connect(addr).await?;
 
-        stream.idle(command);
+        stream.idle(command).await?;
 
         //while let Ok(pairs) = stream.command(command, addr).await {
         //    match &*pairs.first().expect("should have been a thing here").0 {
@@ -35,6 +35,6 @@ impl Idle {
         //        _ => (),
         //    }
         //}
-        Err(std::io::Error::other("command loop broke"))
+        Err(std::io::Error::other("idle command loop broke"))
     }
 }
