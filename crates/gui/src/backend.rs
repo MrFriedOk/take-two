@@ -6,7 +6,7 @@ use std::{
     thread,
 };
 
-use mpd::{mpd::Mpd, song::Track, stream::Stream};
+use mpd::{idle::Idle, mpd::Mpd, song::Track, stream::Stream};
 use std::sync::Mutex;
 
 use crate::gui::{Command, Event};
@@ -15,6 +15,17 @@ pub struct Backend {
     tx: Sender<Event>,
     rx: Receiver<Command>,
     tracks: Arc<Mutex<Vec<Track>>>,
+}
+
+pub struct IdleBackend {
+    idle: Idle,
+    tx: Sender<Event>,
+}
+
+impl IdleBackend {
+    pub fn new(idle: Idle, tx: Sender<Event>) -> Self {
+        Self { idle, tx }
+    }
 }
 
 impl Backend {
