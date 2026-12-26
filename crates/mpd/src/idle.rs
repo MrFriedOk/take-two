@@ -6,16 +6,25 @@ pub const PLAYLIST: &str = "playlist";
 
 pub struct Idle {
     subsystem: Box<str>,
-    stream: Stream,
 }
 
 impl Idle {
-    pub async fn new(subsystem: &str, addr: &str) -> std::io::Result<Self> {
+    pub fn new(subsystem: &str) -> Self {
         let subsystem = subsystem.to_string();
-        let stream = Stream::connect(addr).await?;
-        Ok(Self {
+        Self {
             subsystem: subsystem.into_boxed_str(),
-            stream,
-        })
+        }
+    }
+
+    pub async fn command(&self, addr: &str) -> std::io::Result<()> {
+        let mut stream = Stream::connect(addr).await?;
+
+        let command = &*format!("idle {}", self.subsystem);
+
+        println!("{command}");
+
+        stream.command(command, addr).await?;
+
+        Ok(())
     }
 }
