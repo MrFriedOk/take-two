@@ -61,18 +61,6 @@ pub struct Picture {
     bytes: Box<[u8]>,
 }
 
-struct Idle {
-    subsystem: Box<str>,
-}
-
-impl Idle {
-    pub fn new(subsystem: String) -> Self {
-        Self {
-            subsystem: subsystem.into_boxed_str(),
-        }
-    }
-}
-
 pub struct Volume(u8);
 
 impl Volume {
