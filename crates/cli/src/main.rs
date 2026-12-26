@@ -139,7 +139,7 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
         ["playlist"] => mpd
             .playlist()
             .await
-            .map(|playlist| String::from("hi"))
+            .map(|playlist| playlist.json().expect("serialize"))
             .map_err(|_| String::from("couldn't get playlist")),
         _ => Err(String::from("bad input!")),
     }

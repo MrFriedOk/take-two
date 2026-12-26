@@ -116,6 +116,19 @@ pub struct Picture {
 
 pub struct Volume(u8);
 
+#[derive(Serialize)]
+pub struct Playlist {}
+
+impl Playlist {
+    fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
+        Self {}
+    }
+    pub fn json(&self) -> serde_json::Result<String> {
+        let pretty = json!(&self);
+        to_string(&pretty)
+    }
+}
+
 impl Volume {
     pub fn from_pair(pair: &(String, String)) -> Result<u8, ParseIntError> {
         pair.1.parse()
@@ -181,12 +194,14 @@ impl<'a> Mpd<'a> {
         Ok(())
     }
 
-    pub async fn playlist(&mut self) -> std::io::Result<()> {
+    pub async fn playlist(&mut self) -> std::io::Result<Playlist> {
         static COMMAND: &str = "playlistinfo";
 
         let lines = self.stream.command(COMMAND, &self.addr).await?;
 
-        Ok(())
+        let playlist = Playlist::from_pairs(&lines);
+
+        Ok(playlist)
     }
 
     pub async fn song(&mut self, arg: &str) -> Result<Song, SongError> {
