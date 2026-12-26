@@ -121,6 +121,7 @@ pub struct Playlist {
     songs: Vec<Song>,
 }
 
+#[derive(Debug)]
 enum PlaylistError {
     Song(SongError),
 }
@@ -132,12 +133,12 @@ impl Into<std::io::Error> for PlaylistError {
 }
 
 impl Playlist {
-    fn from_list(list: &Vec<Vec<(String, String)>>) -> Result<Self, PlaylistError> {
+    fn from_list(list: &Vec<Vec<(String, String)>>) -> Self {
         let songs = list
             .iter()
-            .map(|pairs| Song::from_pairs(pairs)?)
+            .map(|pairs| Song::from_pairs(pairs).expect("SHOULDN'T BREAK ANYWAY"))
             .collect::<Vec<Song>>();
-        Ok(Self { songs })
+        Self { songs }
     }
     pub fn json(&self) -> serde_json::Result<String> {
         let pretty = json!(&self);
@@ -219,7 +220,7 @@ impl<'a> Mpd<'a> {
             .command_seperated(COMMAND, &self.addr, SEPERATOR)
             .await?;
 
-        let playlist = Playlist::from_list(&lines)?;
+        let playlist = Playlist::from_list(&lines);
 
         Ok(playlist)
     }

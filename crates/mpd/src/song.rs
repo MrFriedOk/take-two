@@ -29,6 +29,7 @@ pub struct Song {
     id: u32
 }
 
+#[derive(Debug)]
 pub enum SongError {
     NoPlaying,
     Io(std::io::Error),
