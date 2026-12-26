@@ -233,8 +233,10 @@ impl<'a> Mpd<'a> {
             .await?;
 
         let playlist = Playlist::from_list(&lines);
-
-        Ok(playlist)
+        match playlist {
+            Ok(playlist) => return Ok(playlist),
+            Err(_) => return Err(std::io::Error::other("idk")),
+        }
     }
 
     pub async fn song(&mut self, arg: &str) -> Result<Song, SongError> {
