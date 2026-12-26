@@ -143,6 +143,7 @@ impl Playlist {
         for result in results {
             match result {
                 Err(song_error) => match song_error {
+                    SongError::Empty => continue,
                     SongError::NoPlaying => return Err(PlaylistError::Song(SongError::NoPlaying)),
                     SongError::Io(error) => return Err(PlaylistError::Song(SongError::Io(error))),
                 },
@@ -235,7 +236,7 @@ impl<'a> Mpd<'a> {
         let playlist = Playlist::from_list(&lines);
         match playlist {
             Ok(playlist) => return Ok(playlist),
-            Err(_) => return Err(std::io::Error::other("idk")),
+            Err(_) => return Err(std::io::Error::other("song error")),
         }
     }
 

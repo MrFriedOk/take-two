@@ -33,6 +33,7 @@ pub struct Song {
 pub enum SongError {
     NoPlaying,
     Io(std::io::Error),
+    Empty,
 }
 
 impl From<std::io::Error> for SongError {
@@ -43,6 +44,9 @@ impl From<std::io::Error> for SongError {
 
 impl Song {
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Result<Self, SongError> {
+        if pairs.is_empty() {
+            return Err(SongError::Empty)
+        };
         let get = |key_ref: &str| -> Result<String, SongError> {pairs.iter().find(|(key, _)| key == key_ref).ok_or(SongError::NoPlaying).map(|ok| ok.1.clone())};
 
         let first = pairs.first().expect("should be lines here"); //redundant
