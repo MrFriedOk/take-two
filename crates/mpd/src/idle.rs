@@ -22,7 +22,7 @@ impl Idle {
         let command = &*format!("idle {}", self.subsystem);
         loop {
             let Ok(mut stream) = Stream::connect(addr).await else {
-                sleep(Duration::from_secs(2));
+                //sleep(Duration::from_secs(2));
                 continue;
             };
 

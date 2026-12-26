@@ -51,17 +51,22 @@ impl Backend {
             match self.rx.try_recv() {
                 Ok(command) => match command {
                     Command::Status => {
+                        println!("in");
                         let status = mpd.status().await?;
                         if let Err(error) = self.tx.send(Event::Status(status)) {
                             println!("{}", error.0);
                         };
                     }
                     Command::Play(option) => {
+                        println!("in");
                         mpd.play(option).await?;
                     }
                 },
                 Err(error) => match error {
-                    TryRecvError::Empty => continue,
+                    TryRecvError::Empty => {
+                        println!("in");
+                        continue;
+                    }
                     TryRecvError::Disconnected => {
                         return Err(std::io::Error::other("disconnected"));
                     }
