@@ -125,7 +125,7 @@ impl Stream {
 
         Ok(destination
             .into_iter()
-            .filter(|vec| vec.is_empty())
+            .filter(|vec| !vec.is_empty())
             .collect::<Vec<Vec<(String, String)>>>())
     }
 
