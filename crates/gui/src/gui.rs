@@ -20,6 +20,7 @@ impl Rgb {
     }
 }
 
+#[derive(PartialEq)]
 pub enum Screen {
     Home,
     Queue,
@@ -104,6 +105,13 @@ impl TakeTwo {
     fn home(&mut self, ui: &mut Ui) {}
 
     fn queue(&mut self, ui: &mut Ui) {}
+
+    fn navigation(&mut self, ui: &mut Ui) {
+        Panel::left("navigation").show(ui, |ui| {
+            ui.selectable_value(&mut self.screen, Screen::Home, "home");
+            ui.selectable_value(&mut self.screen, Screen::Queue, "queue");
+        });
+    }
 }
 
 impl eframe::App for TakeTwo {
@@ -112,6 +120,8 @@ impl eframe::App for TakeTwo {
         self.style(ui.ctx());
 
         self.playback(ui);
+
+        self.navigation(ui);
 
         CentralPanel::default().show(ui, |ui| {
             //ui.heading("take-two");
