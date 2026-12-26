@@ -1,7 +1,7 @@
 use std::{
     sync::{
         Arc,
-        mpsc::{Receiver, Sender, channel},
+        mpsc::{Receiver, Sender, TryRecvError, channel},
     },
     thread,
 };
@@ -30,12 +30,29 @@ impl Backend {
 
         let mut mpd = Mpd::new(stream, ADDR);
 
-        self.load_tracks(mpd).await?;
+        self.load_tracks(&mut mpd).await?;
 
-        Ok(())
+        loop {
+            match self.rx.try_recv() {
+                Ok(command) => match command {
+                    Command::Status => {
+                        let status = mpd.status().await?;
+                        if let Err(error) = self.tx.send(Event::Status(status)) {
+                            println!("{}", error.0);
+                        };
+                    }
+                },
+                Err(error) => match error {
+                    TryRecvError::Empty => continue,
+                    TryRecvError::Disconnected => {
+                        return Err(std::io::Error::other("disconnected"));
+                    }
+                },
+            }
+        }
     }
 
-    async fn load_tracks(&mut self, mut mpd: Mpd<'_>) -> std::io::Result<()> {
+    async fn load_tracks(&mut self, mpd: &mut Mpd<'_>) -> std::io::Result<()> {
         let tracks = mpd.listall().await?;
 
         let mut destination = self.tracks.lock().expect("lock mutex");

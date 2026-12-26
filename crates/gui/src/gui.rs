@@ -71,11 +71,13 @@ impl TakeTwo {
         loop {
             match self.rx.try_recv() {
                 Ok(event) => match event {
-                    Event::Status(status) => println!("{}", status.json().expect("serialize")),
+                    Event::Status(status) => println!("{}", status.json()?),
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => break,
-                    TryRecvError::Disconnected => return Err(TryRecvError::Disconnected),
+                    TryRecvError::Disconnected => {
+                        return Err(Box::new(std::io::Error::other("disconnected")));
+                    }
                 },
             }
         }
