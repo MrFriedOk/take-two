@@ -241,11 +241,17 @@ impl<'a> Mpd<'a> {
         }
     }
 
-    pub async fn add(&mut self, uri: &str, position: Option<&str>) {
+    pub async fn add(&mut self, uri: &str, position: Option<&str>) -> std::io::Result<()> {
         static COMMAND: &str = "add";
         let position = position.unwrap_or_default();
 
         let command = format!("{COMMAND} {uri} {position}");
+
+        let lines = self.stream.command(&command, &self.addr).await?;
+
+        println!("{lines:?}");
+
+        Ok(())
     }
 
     pub async fn song(&mut self, arg: &str) -> Result<Song, SongError> {

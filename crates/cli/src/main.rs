@@ -97,6 +97,13 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
                     }
                 });
         }
+        ["add", arg] => {
+            return mpd
+                .add(*arg, None)
+                .await
+                .map(|_| String::from(""))
+                .map_err(|_| String::from("couldn't add"));
+        }
         ["update"] => {
             return mpd
                 .update(None)
