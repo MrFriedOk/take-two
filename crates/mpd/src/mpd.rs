@@ -123,6 +123,7 @@ pub struct Playlist {
 
 #[derive(Debug)]
 enum PlaylistError {
+    NoPlaying,
     Song(SongError),
 }
 
@@ -144,8 +145,8 @@ impl Playlist {
             match result {
                 Err(song_error) => match song_error {
                     SongError::Empty => continue,
-                    SongError::NoPlaying => return Err(PlaylistError::Song(SongError::NoPlaying)),
-                    SongError::Io(error) => return Err(PlaylistError::Song(SongError::Io(error))),
+                    SongError::NoPlaying => return Err(PlaylistError::NoPlaying),
+                    SongError::Io(error) => continue,
                 },
                 Ok(song) => songs.push(song),
             }
