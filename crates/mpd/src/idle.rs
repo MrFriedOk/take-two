@@ -1,5 +1,7 @@
 use std::{thread::sleep, time::Duration};
 
+use tokio::task::yield_now;
+
 use crate::stream::Stream;
 
 pub const MIXER: &str = "mixer";
@@ -22,7 +24,7 @@ impl Idle {
         let command = &*format!("idle {}", self.subsystem);
         loop {
             let Ok(mut stream) = Stream::connect(addr).await else {
-                //sleep(Duration::from_secs(2));
+                yield_now().await;
                 continue;
             };
 

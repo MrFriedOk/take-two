@@ -3,11 +3,12 @@ use std::{
         Arc,
         mpsc::{Receiver, Sender, TryRecvError, channel},
     },
-    thread,
+    thread::{self},
 };
 
 use mpd::{idle::Idle, mpd::Mpd, song::Track, stream::Stream};
 use std::sync::Mutex;
+use tokio::task::yield_now;
 
 use crate::gui::{Command, Event};
 
@@ -64,7 +65,7 @@ impl Backend {
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => {
-                        println!("in");
+                        yield_now().await;
                         continue;
                     }
                     TryRecvError::Disconnected => {
