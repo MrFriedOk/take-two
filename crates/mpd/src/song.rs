@@ -47,6 +47,7 @@ impl Song {
         if pairs.is_empty() {
             return Err(SongError::Empty)
         };
+    
         let get = |key_ref: &str| -> Result<String, SongError> {pairs.iter().find(|(key, _)| key == key_ref).ok_or(SongError::NoPlaying).map(|ok| ok.1.clone())};
 
         let first = pairs.first().expect("should be lines here"); //redundant

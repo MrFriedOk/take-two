@@ -116,12 +116,16 @@ impl Stream {
         let lines = self.command(command, addr).await?;
 
         let seperated = lines
-            .split(|(key, _)| key.contains(seperator))
+            .split_inclusive(|(key, _)| key.contains(seperator))
             .collect::<Vec<&[(String, String)]>>();
 
         for pairs in seperated {
             destination.push(pairs.to_vec());
         }
+
+        destination.iter().filter(|vec| vec.is_empty());
+
+        println!("{destination:?}");
 
         Ok(destination)
     }
