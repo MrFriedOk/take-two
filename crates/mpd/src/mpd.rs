@@ -139,9 +139,16 @@ impl Playlist {
             .map(|pairs| -> Result<Song, SongError> { Song::from_pairs(pairs) })
             .collect::<Vec<Result<Song, SongError>>>();
 
-        Ok(Self {
-            songs: songs.iter().map(|result| result.is_ok()),
-        })
+        for song in songs {
+            match song {
+                Err(song_error) => match song_error {
+                    SongError::NoPlaying => return Err(PlaylistError::Song(SongError::NoPlaying)),
+                    SongError::Io(error) => return Err(PlaylistError::Song(SongError::Io(error))),
+                },
+            }
+        }
+
+        Ok(Self { songs })
     }
     pub fn json(&self) -> serde_json::Result<String> {
         let pretty = json!(&self);
