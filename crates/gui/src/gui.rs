@@ -1,6 +1,9 @@
-use std::sync::{
-    Arc, Mutex,
-    mpsc::{Receiver, Sender, TryRecvError, channel},
+use std::{
+    fmt::{Display, Formatter},
+    sync::{
+        Arc, Mutex,
+        mpsc::{Receiver, Sender, TryRecvError, channel},
+    },
 };
 
 use eframe::Frame;
@@ -31,6 +34,23 @@ pub struct TakeTwo {
 
 pub enum Event {
     Status(Status),
+}
+
+impl Display for Event {
+    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
+        let write = |value: Option<String>| -> std::fmt::Result {
+            let value = value.map(|string| &*string);
+            let arg = match value {
+                None => "",
+                Some(str) => str,
+            };
+            writeln!(formatter, "Event: {arg}")
+        };
+
+        match self {
+            Event::Status(status) => write(status.json().ok()),
+        }
+    }
 }
 
 pub enum Command {
