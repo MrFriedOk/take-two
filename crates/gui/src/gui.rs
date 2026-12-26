@@ -1,5 +1,5 @@
 use std::sync::{
-    Arc,
+    Arc, Mutex,
     mpsc::{Receiver, Sender, channel},
 };
 
@@ -24,7 +24,7 @@ pub struct TakeTwo {
     dark: bool,
     panel: Rgb,
     status: Option<Status>,
-    tracks: Arc<Vec<Track>>,
+    tracks: Arc<Mutex<Vec<Track>>>,
     tx: Sender<Command>,
     rx: Receiver<Event>,
 }
@@ -38,7 +38,7 @@ pub enum Command {
 }
 
 impl TakeTwo {
-    pub fn new(tracks: Arc<Vec<Track>>, tx: Sender<Command>, rx: Receiver<Event>) -> Self {
+    pub fn new(tracks: Arc<Mutex<Vec<Track>>>, tx: Sender<Command>, rx: Receiver<Event>) -> Self {
         Self {
             dark: true,
             status: None,
@@ -67,7 +67,16 @@ impl TakeTwo {
         ScrollArea::vertical().show_rows(ui, height, 5, |ui, range| todo!());
     }
 
-    fn update(&mut self) {}
+    fn update(&mut self) {
+        let stuff = self
+            .tracks
+            .lock()
+            .expect("lock Mutex")
+            .iter()
+            .map(|track| track.json().expect("serialize"))
+            .collect::<Vec<String>>();
+        println!("{:?}", stuff);
+    }
 }
 
 impl eframe::App for TakeTwo {

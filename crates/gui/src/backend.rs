@@ -7,17 +7,18 @@ use std::{
 };
 
 use mpd::{mpd::Mpd, song::Track, stream::Stream};
+use std::sync::Mutex;
 
 use crate::gui::{Command, Event};
 
 pub struct Backend {
     tx: Sender<Event>,
     rx: Receiver<Command>,
-    tracks: Arc<Vec<Track>>,
+    tracks: Arc<Mutex<Vec<Track>>>,
 }
 
 impl Backend {
-    pub fn new(tracks: Arc<Vec<Track>>, tx: Sender<Event>, rx: Receiver<Command>) -> Self {
+    pub fn new(tracks: Arc<Mutex<Vec<Track>>>, tx: Sender<Event>, rx: Receiver<Command>) -> Self {
         Self { tracks, tx, rx }
     }
 
@@ -35,14 +36,12 @@ impl Backend {
     }
 
     async fn load_tracks(&mut self, mut mpd: Mpd<'_>) -> std::io::Result<()> {
-        let tracks = mpd.listall().await?;
+        let mut destination = self.tracks.lock().expect("lock mutex");
 
-        let pretty = tracks
-            .iter()
-            .map(|track| track.json().expect("serialize"))
-            .collect::<Vec<String>>();
-
-        println!("{pretty:?}");
+        mpd.listall()
+            .await?
+            .into_iter()
+            .map(|track| destination.push(track));
 
         Ok(())
     }

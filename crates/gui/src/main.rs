@@ -1,6 +1,7 @@
 use std::{
+    ops::Deref,
     sync::{
-        Arc,
+        Arc, Mutex,
         mpsc::{Receiver, Sender, channel},
     },
     thread::spawn,
@@ -30,7 +31,9 @@ fn main() -> eframe::Result {
 
     let destination: Vec<Track> = Vec::new();
 
-    let tracks = Arc::new(destination);
+    let mutex = Mutex::new(destination);
+
+    let tracks = Arc::new(mutex);
 
     let mut backend = Backend::new(Arc::clone(&tracks), tx_e, rx_c);
 
