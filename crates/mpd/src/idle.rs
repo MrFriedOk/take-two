@@ -17,16 +17,14 @@ impl Idle {
     }
 
     pub async fn command(&self, addr: &str) -> std::io::Result<()> {
-        let mut stream = Stream::connect(addr).await?;
+        loop {
+            let Ok(mut stream) = Stream::connect(addr).await else {
+                continue;
+            };
 
-        let command = &*format!("idle {}", self.subsystem);
+            let command = &*format!("idle {}", self.subsystem);
 
-        let lines = stream.command(command, addr).await?;
-
-        for line in lines {
-            println!("{line:?}");
+            let lines = stream.command(command, addr).await?;
         }
-
-        Ok(())
     }
 }
