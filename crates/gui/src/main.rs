@@ -14,10 +14,13 @@ mod backend;
 pub mod gui;
 
 use gui::TakeTwo;
-use mpd::song::Track;
+use mpd::{
+    idle::{Idle, MIXER},
+    song::Track,
+};
 
 use crate::{
-    backend::Backend,
+    backend::{Backend, IdleBackend},
     gui::{Command, Event},
 };
 
@@ -35,6 +38,7 @@ fn main() -> eframe::Result {
 
     let tracks = Arc::new(mutex);
 
+    let idle_backend = IdleBackend::new(Idle::new(MIXER), Sender::clone(&tx_e));
     let mut backend = Backend::new(Arc::clone(&tracks), tx_e, rx_c);
 
     spawn(move || -> std::io::Result<()> {
