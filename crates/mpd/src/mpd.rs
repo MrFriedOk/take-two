@@ -121,6 +121,7 @@ pub struct Playlist {}
 
 impl Playlist {
     fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
+        println!("{pairs:?}");
         Self {}
     }
     pub fn json(&self) -> serde_json::Result<String> {
