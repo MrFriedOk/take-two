@@ -21,6 +21,11 @@ impl Display for Event {
 
         match self {
             Event::Status(status) => write(status.json().ok()),
+            Event::Idle(idle_event) => match idle_event {
+                IdleEvent::Mixer => write(None),
+                IdleEvent::Output => write(None),
+                IdleEvent::Playlist => write(None),
+            },
         }
     }
 }
@@ -32,6 +37,13 @@ pub enum Command {
 
 pub enum Event {
     Status(Status),
+    Idle(IdleEvent),
+}
+
+pub enum IdleEvent {
+    Mixer,
+    Output,
+    Playlist,
 }
 
 pub enum StatusError {

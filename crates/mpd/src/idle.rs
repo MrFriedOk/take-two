@@ -2,7 +2,10 @@ use std::{sync::mpsc::Sender, thread::sleep, time::Duration};
 
 use tokio::task::yield_now;
 
-use crate::{mpd::Event, stream::Stream};
+use crate::{
+    mpd::{Event, IdleEvent},
+    stream::Stream,
+};
 
 pub const MIXER: &str = "mixer";
 pub const OUTPUT: &str = "output";
@@ -31,9 +34,9 @@ impl Idle {
             for line in lines {
                 let (key, value) = line;
                 match &*value {
-                    MIXER => self.tx.send(Event::Mixer),
-                    _ => (),
-                }
+                    MIXER => self.tx.send(Event::Idle(IdleEvent::Mixer))?,
+                    _ => continue,
+                };
             }
         }
 
