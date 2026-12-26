@@ -64,8 +64,12 @@ impl TakeTwo {
 
     fn list(&mut self, ui: &mut Ui) {
         let height = ui.text_style_height(&TextStyle::Body);
-        let length = self.tracks.lock().expect("lock mutex").len();
-        ScrollArea::vertical().show_rows(ui, height, length, |ui, range| todo!());
+        let guard = self.tracks.lock().expect("lock mutex");
+        ScrollArea::vertical().show_rows(ui, height, guard.len(), |ui, range| {
+            for track in guard.iter() {
+                println!("{}", track.json().expect("serialize"));
+            }
+        });
     }
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
