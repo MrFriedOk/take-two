@@ -4,7 +4,7 @@ use std::{
         Arc, Mutex,
         mpsc::{Receiver, Sender, channel},
     },
-    thread::spawn,
+    thread::{Builder, spawn},
 };
 
 use eframe::{NativeOptions, run_native};
@@ -24,14 +24,8 @@ use crate::{
     gui::{Command, Event},
 };
 
-fn init_idles(tx: &Sender<Event>) {
-    let subsystems = ["mixer", "playlist", "output"];
-    let mut idle_backends: Vec<IdleBackend> = Vec::new();
-
-    for subsystem in subsystems {
-        let idle_backend = IdleBackend::new(Idle::new(subsystem), tx.clone());
-        idle_backends.push(idle_backend);
-    }
+fn init_idle(tx: &Sender<Event>) {
+    let subsystems = [];
 }
 
 fn main() -> eframe::Result {
@@ -48,14 +42,18 @@ fn main() -> eframe::Result {
 
     let tracks = Arc::new(mutex);
 
-    init_idles(&tx_e);
+    init_idle(&tx_e);
 
     let mut backend = Backend::new(Arc::clone(&tracks), tx_e, rx_c);
 
-    spawn(move || -> std::io::Result<()> {
-        backend.init()?;
-        Ok(())
-    });
+    let backend_thread = Builder::new().name(String::from("backend"));
+
+    backend_thread
+        .spawn(move || -> std::io::Result<()> {
+            backend.init()?;
+            Ok(())
+        })
+        .expect("you better fwweaking spawn this thread");
 
     run_native(
         "take-two",
