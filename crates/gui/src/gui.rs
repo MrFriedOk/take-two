@@ -20,6 +20,11 @@ impl Rgb {
     }
 }
 
+pub enum Screen {
+    Home,
+    Queue,
+}
+
 pub struct TakeTwo {
     dark: bool,
     panel: Rgb,
@@ -27,6 +32,7 @@ pub struct TakeTwo {
     tracks: Arc<Mutex<Vec<Track>>>,
     tx: Sender<Command>,
     rx: Receiver<Event>,
+    screen: Screen,
 }
 
 impl TakeTwo {
@@ -38,6 +44,7 @@ impl TakeTwo {
             tracks,
             tx,
             rx,
+            screen: Screen::Home,
         }
     }
     fn style(&self, context: &Context) {
@@ -93,6 +100,10 @@ impl TakeTwo {
             })
         });
     }
+
+    fn home(&mut self, ui: &mut Ui) {}
+
+    fn queue(&mut self, ui: &mut Ui) {}
 }
 
 impl eframe::App for TakeTwo {
@@ -103,7 +114,11 @@ impl eframe::App for TakeTwo {
         self.playback(ui);
 
         CentralPanel::default().show(ui, |ui| {
-            ui.heading("take-two");
+            //ui.heading("take-two");
+            match self.screen {
+                Screen::Home => self.home(ui),
+                Screen::Queue => self.queue(ui),
+            }
         });
     }
 }
