@@ -7,7 +7,7 @@ use std::{
 };
 
 use eframe::Frame;
-use egui::{CentralPanel, Color32, Context, ScrollArea, TextStyle, Ui, Visuals};
+use egui::{CentralPanel, Color32, Context, Panel, ScrollArea, TextStyle, Ui, Visuals};
 use mpd::{
     mpd::Mpd,
     song::{Song, Track},
@@ -99,12 +99,19 @@ impl TakeTwo {
         }
         Ok(())
     }
+
+    fn playback(&mut self, ui: &mut Ui) {
+        Panel::bottom("playback").show(ui, |ui| todo!());
+    }
 }
 
 impl eframe::App for TakeTwo {
     fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
         self.update();
         self.style(ui.ctx());
+
+        self.playback(ui);
+
         CentralPanel::default().show(ui, |ui| {
             ui.heading("take-two");
         });
