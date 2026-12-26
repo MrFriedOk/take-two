@@ -38,9 +38,8 @@ pub enum Event {
 
 impl Display for Event {
     fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
-        let write = |value: Option<String>| -> std::fmt::Result {
-            let value = value.map(|string| &*string);
-            let arg = match value {
+        let mut write = |option: Option<String>| -> std::fmt::Result {
+            let arg = match option.map(|string| &*string) {
                 None => "",
                 Some(str) => str,
             };
