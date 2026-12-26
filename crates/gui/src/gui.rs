@@ -4,7 +4,7 @@ use std::sync::{
 };
 
 use eframe::Frame;
-use egui::{CentralPanel, Color32, Context, Panel, ScrollArea, TextStyle, Ui, Visuals};
+use egui::{CentralPanel, Color32, Context, Panel, Popup, ScrollArea, TextStyle, Ui, Visuals};
 use mpd::{
     mpd::{Command, Event, IdleEvent, Mpd},
     song::{Song, Track},
@@ -64,7 +64,8 @@ impl TakeTwo {
 
     fn list(&mut self, ui: &mut Ui) {
         let height = ui.text_style_height(&TextStyle::Body);
-        ScrollArea::vertical().show_rows(ui, height, 5, |ui, range| todo!());
+        let length = self.tracks.lock().expect("lock mutex").len();
+        ScrollArea::vertical().show_rows(ui, height, length, |ui, range| todo!());
     }
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
@@ -130,5 +131,7 @@ impl eframe::App for TakeTwo {
                 Screen::Queue => self.queue(ui),
             }
         });
+
+        //Popup::new("popup", ui, anchor, )
     }
 }
