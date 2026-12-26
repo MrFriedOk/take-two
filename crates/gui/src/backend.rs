@@ -41,8 +41,8 @@ impl Backend {
                             println!("{}", error.0);
                         };
                     }
-                    Command::Play => {
-                        mpd.play(None).await?;
+                    Command::Play(option) => {
+                        mpd.play(option).await?;
                     }
                 },
                 Err(error) => match error {

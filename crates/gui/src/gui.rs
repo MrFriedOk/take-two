@@ -51,7 +51,7 @@ impl Display for Event {
 
 pub enum Command {
     Status,
-    Play,
+    Play(Option<usize>),
 }
 
 impl TakeTwo {
@@ -105,7 +105,7 @@ impl TakeTwo {
         Panel::bottom("playback").exact_size(75.).show(ui, |ui| {
             ui.horizontal(|ui| {
                 if ui.button("play").clicked() {
-                    self.tx.send(Command::Play);
+                    self.tx.send(Command::Play(None));
                 }
             })
         });
