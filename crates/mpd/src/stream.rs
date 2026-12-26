@@ -122,6 +122,10 @@ impl Stream {
     pub async fn idle(&mut self, command: &str) -> std::io::Result<()> {
         self.write_all(command).await?;
 
-        loop {}
+        loop {
+            let line = self.read_line().await?;
+
+            println!("{line}");
+        }
     }
 }
