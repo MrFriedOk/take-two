@@ -67,11 +67,13 @@ impl TakeTwo {
         let guard = self.tracks.lock().expect("lock mutex");
         ScrollArea::vertical().show_rows(ui, height, guard.len(), |ui, range| {
             for track in guard.iter() {
-                println!("{}", track.json().expect("serialize"));
+                ui.push_id(track.file.clone(), |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label("hi");
+                    })
+                });
             }
         });
-
-        println!("{:?}", self.tracks);
     }
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
