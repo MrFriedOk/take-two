@@ -115,7 +115,7 @@ impl Stream {
         let mut destination: Vec<Vec<(String, String)>> = Vec::new();
         let lines = self.command(command, addr).await?;
 
-        let seperated = lines.split(|(key, _)| key.contains(seperator)).into();
+        let seperated = lines.split(|(key, _)| key.contains(seperator))
 
         println!("{seperated:?}");
 

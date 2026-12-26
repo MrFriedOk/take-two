@@ -125,6 +125,12 @@ enum PlaylistError {
     Song(SongError),
 }
 
+impl Into<std::io::Error> for PlaylistError {
+    fn into(self) -> std::io::Error {
+        std::io::Error::other("playlist error")
+    }
+}
+
 impl Playlist {
     fn from_list(list: &Vec<Vec<(String, String)>>) -> Result<Self, PlaylistError> {
         let songs = list
