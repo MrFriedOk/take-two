@@ -15,7 +15,7 @@ pub mod gui;
 
 use gui::TakeTwo;
 use mpd::{
-    idle::{Idle, MIXER},
+    idle::{Idle, MIXER, OUTPUT, PLAYLIST},
     song::Track,
 };
 
@@ -25,7 +25,13 @@ use crate::{
 };
 
 fn init_idle(tx: &Sender<Event>) {
-    let subsystems = [];
+    let subsystems = [MIXER, PLAYLIST, OUTPUT];
+
+    let arg = subsystems.join(" ");
+
+    let idle = IdleBackend::new(Idle::new(&arg), tx.clone());
+
+    idle.listen().expect("you shouldn't break");
 }
 
 fn main() -> eframe::Result {

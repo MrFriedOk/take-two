@@ -26,6 +26,10 @@ impl IdleBackend {
     pub fn new(idle: Idle, tx: Sender<Event>) -> Self {
         Self { idle, tx }
     }
+
+    pub fn listen(&self) -> std::io::Result<()> {
+        Ok(())
+    }
 }
 
 impl Backend {
