@@ -27,7 +27,9 @@ impl IdleBackend {
         Self { idle, tx }
     }
 
-    pub fn listen(&self) -> std::io::Result<()> {
+    pub async fn listen(&self, addr: &str) -> std::io::Result<()> {
+        self.idle.command(addr).await?;
+
         Ok(())
     }
 }
@@ -38,12 +40,10 @@ impl Backend {
     }
 
     #[tokio::main]
-    pub async fn init(&mut self) -> std::io::Result<()> {
-        static ADDR: &str = "127.0.0.1:6600";
+    pub async fn init(&mut self, addr: &str) -> std::io::Result<()> {
+        let stream = Stream::connect(addr).await?;
 
-        let stream = Stream::connect(&ADDR).await?;
-
-        let mut mpd = Mpd::new(stream, ADDR);
+        let mut mpd = Mpd::new(stream, addr);
 
         self.load_tracks(&mut mpd).await?;
 

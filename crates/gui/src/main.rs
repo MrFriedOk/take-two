@@ -24,17 +24,20 @@ use crate::{
     gui::{Command, Event},
 };
 
-fn init_idle(tx: Sender<Event>) {
+#[tokio::main]
+async fn init_idle(tx: Sender<Event>, addr: &str) {
     let subsystems = [MIXER, PLAYLIST, OUTPUT];
 
     let arg = subsystems.join(" ");
 
     let idle = IdleBackend::new(Idle::new(&arg), tx);
 
-    idle.listen().expect("you shouldn't break");
+    idle.listen(addr).await.expect("you shouldn't break");
 }
 
 fn main() -> eframe::Result {
+    static ADDR: &str = "127.0.0.1:6600";
+
     let options = NativeOptions {
         ..Default::default()
     };
@@ -51,9 +54,11 @@ fn main() -> eframe::Result {
     let idle_thread = Builder::new().name(String::from("idle"));
 
     let tx_idle_e = tx_e.clone();
-    idle_thread.spawn(|| {
-        init_idle(tx_idle_e);
-    });
+    idle_thread
+        .spawn(move || {
+            init_idle(tx_idle_e, &ADDR);
+        })
+        .expect("no");
 
     let mut backend = Backend::new(Arc::clone(&tracks), tx_e, rx_c);
 
@@ -61,7 +66,7 @@ fn main() -> eframe::Result {
 
     backend_thread
         .spawn(move || -> std::io::Result<()> {
-            backend.init()?;
+            backend.init(&ADDR)?;
             Ok(())
         })
         .expect("you better fwweaking spawn this thread");
