@@ -1,9 +1,21 @@
 use std::{error::Error, io::BufRead};
 
+use clap::Parser;
+
 use mpd::mpd::Mpd;
 use mpd::stream::Stream;
 use std::io::{Write, stdin};
 use tokio::io::AsyncWriteExt;
+
+#[derive(Parser, Debug)]
+struct Args {
+    #[arg(short, long)]
+    command: String,
+
+    #[arg(short, long)]
+    options: Vec<String>,
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
     static PORT: &str = "6600";
@@ -12,25 +24,14 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let mut stdout = std::io::stdout().lock();
     let mut buffer = String::new();
-    let mut stdin = stdin().lock();
 
     let stream = Stream::connect(addr).await?;
     let mut mpd = Mpd::new(stream, &addr);
 
-    for line in stdin.lines() {
-        let out = match line {
-            Ok(string) => match commands(string, &mut mpd).await {
-                Ok(str) => Some(str),
-                Err(str) => Some(str),
-            },
-            Err(_) => None,
-        };
+    let args = Args::parse();
 
-        match out {
-            Some(string) => writeln!(&mut stdout, "{string}"),
-            None => writeln!(&mut stdout, "unkown"),
-        };
-    }
+    println!("{args:?}");
+
     Ok(())
 }
 
