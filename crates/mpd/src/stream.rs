@@ -13,7 +13,7 @@ use crate::mpd::Event;
 use crate::mpd::{ACK, OK};
 
 #[derive(Debug)]
-enum Error<'a> {
+pub enum Error<'a> {
     Ack(&'a str),
     Timeout,
     Io(std::io::Error),
@@ -81,7 +81,7 @@ impl Stream {
         }
     }
 
-    pub async fn try_command(&mut self, command: &str) -> Result<Vec<(String, String)>, Error> {
+    async fn try_command(&mut self, command: &str) -> Result<Vec<(String, String)>, Error> {
         self.write_all(command).await?;
 
         let mut lines = Vec::new();
@@ -119,13 +119,7 @@ impl Stream {
         Ok(line.trim_end().to_string())
     }
 
-    pub async fn idle(&mut self, command: &str) -> std::io::Result<()> {
-        self.write_all(command).await?;
-
-        loop {
-            let line = self.read_line().await?;
-
-            println!("{line}");
-        }
+    pub async fn idle(&mut self, command: &str) -> Result<Vec<(String, String)>, Error> {
+        self.try_command(command).await
     }
 }

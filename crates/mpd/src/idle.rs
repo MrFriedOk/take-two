@@ -28,7 +28,13 @@ impl Idle {
         let mut stream = Stream::connect(addr).await?;
 
         while let Ok(lines) = stream.idle(command).await {
-            println!("read");
+            for line in lines {
+                let (key, value) = line;
+                match &*value {
+                    MIXER => self.tx.send(Event::Mixer),
+                    _ => (),
+                }
+            }
         }
 
         //while let Ok(pairs) = stream.command(command, addr).await {
