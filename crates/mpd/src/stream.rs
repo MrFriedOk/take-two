@@ -123,11 +123,10 @@ impl Stream {
             destination.push(pairs.to_vec());
         }
 
-        destination.iter().filter(|vec| vec.is_empty());
-
-        println!("{destination:?}");
-
-        Ok(destination)
+        Ok(destination
+            .into_iter()
+            .filter(|vec| vec.is_empty())
+            .collect::<Vec<Vec<(String, String)>>>())
     }
 
     pub async fn write_all(&mut self, command: &str) -> std::io::Result<()> {
