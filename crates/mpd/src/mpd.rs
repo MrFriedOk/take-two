@@ -241,6 +241,13 @@ impl<'a> Mpd<'a> {
         }
     }
 
+    pub async fn add(&mut self, uri: &str, position: Option<&str>) {
+        static COMMAND: &str = "add";
+        let position = position.unwrap_or_default();
+
+        let command = format!("{COMMAND} {uri} {position}");
+    }
+
     pub async fn song(&mut self, arg: &str) -> Result<Song, SongError> {
         todo!()
     }
