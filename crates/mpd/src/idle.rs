@@ -22,16 +22,14 @@ impl Idle {
 
     pub async fn command(&self, addr: &str) -> std::io::Result<()> {
         let command = &*format!("idle {}", self.subsystem);
-        loop {
-            let Ok(mut stream) = Stream::connect(addr).await else {
-                yield_now().await;
-                continue;
-            };
 
-            match stream.command(command, addr).await {
-                Ok(lines) => println!("{lines:?}"),
-                Err(_) => break,
-            };
+        let mut stream = Stream::connect(addr).await?;
+
+        while let Ok(pairs) = stream.command(command, addr).await {
+            match &*pairs.first().expect("should have been a thing here").0 {
+                MIXER => println!("d"),
+                _ => (),
+            }
         }
         Err(std::io::Error::other("command loop broke"))
     }
