@@ -63,7 +63,7 @@ impl Backend {
                     mpd.play(option).await?;
                 }
                 Command::Image(yuri) => {
-                    let picture = mpd.picture(yuri, None).await?;
+                    let picture = mpd.picture(&yuri.to_string(), None).await?;
                 }
             }
         }

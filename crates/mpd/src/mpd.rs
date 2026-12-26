@@ -1,3 +1,4 @@
+use core::error;
 use std::fmt::{Display, Formatter};
 use std::num::ParseIntError;
 use std::path::{Path, PathBuf};
@@ -60,6 +61,13 @@ pub enum VolError {
 pub enum PictureError {
     NoPicture,
     Serialize,
+    Io(std::io::Error),
+}
+
+impl From<std::io::Error> for PictureError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
 }
 
 #[derive(Serialize)]

@@ -104,11 +104,16 @@ async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
                 .map(|_| String::from(""))
                 .map_err(|_| String::from("coudln't update all"));
         }
-        ["picture", arg, offset] => mpd
-            .picture(arg, offset)
-            .await
-            .map(|pic| pic.json().expect("serialize"))
-            .map_err(|_| String::from("couldn't get picture")),
+        ["picture", arg, offset] => {
+            let offset = match offset {
+                &"" => None,
+                offset => Some(*offset),
+            };
+            mpd.picture(arg, offset)
+                .await
+                .map(|pic| pic.json().expect("serialize"))
+                .map_err(|_| String::from("couldn't get picture"))
+        }
 
         ["stop"] => mpd
             .stop()
