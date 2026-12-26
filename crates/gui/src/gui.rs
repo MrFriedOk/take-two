@@ -89,7 +89,7 @@ impl TakeTwo {
 
 impl eframe::App for TakeTwo {
     fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
-        self.update();
+        self.update().expect("update hopefully");
         self.style(ui.ctx());
 
         self.playback(ui);

@@ -115,8 +115,7 @@ impl Stream {
 
     pub async fn read_line(&mut self) -> std::io::Result<String> {
         let mut line = String::new();
-        let r = self.reader.read_line(&mut line).await?;
-        println!("{r}");
+        self.reader.read_line(&mut line).await?;
         Ok(line.trim_end().to_string())
     }
 
