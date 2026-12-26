@@ -5,7 +5,7 @@ use serde_json::{json, to_string, to_string_pretty};
 
 use crate::mpd::Mpd;
 
-#[derive(Serialize)]
+#[derive(Serialize,Debug)]
 #[serde(rename_all = "PascalCase")]
 pub struct Song {
     #[serde(rename = "snake_case")]

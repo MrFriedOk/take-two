@@ -141,6 +141,8 @@ impl Playlist {
             .map(|pairs| -> Result<Song, SongError> { Song::from_pairs(pairs) })
             .collect::<Vec<Result<Song, SongError>>>();
 
+        println!("{results:?}");
+
         for result in results {
             match result {
                 Err(song_error) => match song_error {
