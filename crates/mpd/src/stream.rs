@@ -119,7 +119,9 @@ impl Stream {
             .split(|(key, _)| key.contains(seperator))
             .collect::<Vec<&[(String, String)]>>();
 
-        println!("{seperated:?}");
+        for pairs in seperated {
+            destination.push(pairs.to_vec());
+        }
 
         Ok(destination)
     }
