@@ -6,7 +6,7 @@ use std::sync::{
 use eframe::Frame;
 use egui::{CentralPanel, Color32, Context, Panel, ScrollArea, TextStyle, Ui, Visuals};
 use mpd::{
-    mpd::{Command, Event, Mpd},
+    mpd::{Command, Event, IdleEvent, Mpd},
     song::{Song, Track},
     status::Status,
     stream::Stream,
@@ -63,9 +63,14 @@ impl TakeTwo {
         loop {
             match self.rx.try_recv() {
                 Ok(event) => match event {
-                    Event::Status(status) => println!("{}", status.json()?),
+                    Event::Status(status) => {
+                        println!("{}", status.json()?);
+                        self.status = Some(status);
+                    }
                     Event::Idle(idle_event) => match idle_event {
-                        _ => (),
+                        IdleEvent::Mixer => println!("volume popup"),
+                        IdleEvent::Output => println!("idk what this is"),
+                        IdleEvent::Playlist => println!("playlist popup"),
                     },
                 },
                 Err(error) => match error {
