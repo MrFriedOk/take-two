@@ -24,12 +24,12 @@ use crate::{
     gui::{Command, Event},
 };
 
-fn init_idle(tx: &Sender<Event>) {
+fn init_idle(tx: Sender<Event>) {
     let subsystems = [MIXER, PLAYLIST, OUTPUT];
 
     let arg = subsystems.join(" ");
 
-    let idle = IdleBackend::new(Idle::new(&arg), tx.clone());
+    let idle = IdleBackend::new(Idle::new(&arg), tx);
 
     idle.listen().expect("you shouldn't break");
 }
@@ -48,7 +48,12 @@ fn main() -> eframe::Result {
 
     let tracks = Arc::new(mutex);
 
-    init_idle(&tx_e);
+    let idle_thread = Builder::new().name(String::from("idle"));
+
+    let tx_idle_e = tx_e.clone();
+    idle_thread.spawn(|| {
+        init_idle(tx_idle_e);
+    });
 
     let mut backend = Backend::new(Arc::clone(&tracks), tx_e, rx_c);
 
