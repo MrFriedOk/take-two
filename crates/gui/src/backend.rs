@@ -1,7 +1,7 @@
 use std::{
     sync::{
         Arc,
-        mpsc::{Receiver, Sender, TryRecvError, channel},
+        mpsc::{Receiver, RecvError, Sender, TryRecvError, channel},
     },
     thread::{self},
 };
@@ -48,32 +48,22 @@ impl Backend {
 
         self.load_tracks(&mut mpd).await?;
 
-        loop {
-            match self.rx.try_recv() {
-                Ok(command) => match command {
-                    Command::Status => {
-                        println!("in");
-                        let status = mpd.status().await?;
-                        if let Err(error) = self.tx.send(Event::Status(status)) {
-                            println!("{}", error.0);
-                        };
-                    }
-                    Command::Play(option) => {
-                        println!("in");
-                        mpd.play(option).await?;
-                    }
-                },
-                Err(error) => match error {
-                    TryRecvError::Empty => {
-                        yield_now().await;
-                        continue;
-                    }
-                    TryRecvError::Disconnected => {
-                        return Err(std::io::Error::other("disconnected"));
-                    }
-                },
+        while let Ok(command) = self.rx.recv() {
+            match command {
+                Command::Status => {
+                    println!("in");
+                    let status = mpd.status().await?;
+                    if let Err(error) = self.tx.send(Event::Status(status)) {
+                        eprintln!("{}", error.0);
+                    };
+                }
+                Command::Play(option) => {
+                    mpd.play(option).await?;
+                }
             }
         }
+
+        Err(std::io::Error::other("backend loop broke"))
     }
 
     async fn load_tracks(&mut self, mpd: &mut Mpd<'_>) -> std::io::Result<()> {
