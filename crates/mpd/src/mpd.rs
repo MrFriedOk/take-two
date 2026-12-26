@@ -228,15 +228,19 @@ impl<'a> Mpd<'a> {
         Ok(vol.to_string())
     }
 
-    pub async fn play(&mut self, index: usize) -> Result<String, String> {
+    pub async fn play(&mut self, index: Option<usize>) -> std::io::Result<()> {
         static COMMAND: &str = "play";
 
-        let command = format!("{COMMAND} {index}");
+        let arg = match index {
+            Some(index) => &*index.to_string(),
+            None => "",
+        };
 
-        match self.stream.command(&command, &self.addr).await {
-            Ok(_) => Ok(String::from("")),
-            Err(_) => Err(String::from("couldn't play")),
-        }
+        let command = format!("{COMMAND}{}", arg);
+
+        self.stream.command(&command, &self.addr).await?;
+
+        Ok(())
     }
 
     pub async fn toggle(&mut self) -> Result<String, String> {
