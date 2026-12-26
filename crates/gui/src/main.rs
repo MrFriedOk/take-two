@@ -16,13 +16,11 @@ pub mod gui;
 use gui::TakeTwo;
 use mpd::{
     idle::{Idle, MIXER, OUTPUT, PLAYLIST},
+    mpd::{Command, Event},
     song::Track,
 };
 
-use crate::{
-    backend::{Backend, IdleBackend},
-    gui::{Command, Event},
-};
+use crate::backend::{Backend, IdleBackend};
 
 #[tokio::main]
 async fn init_idle(tx: Sender<Event>, addr: &str) {
@@ -30,7 +28,7 @@ async fn init_idle(tx: Sender<Event>, addr: &str) {
 
     let arg = subsystems.join(" ");
 
-    let idle = IdleBackend::new(Idle::new(&arg), tx);
+    let idle = IdleBackend::new(&arg, tx);
 
     idle.listen(addr).await.expect("you shouldn't break");
 }

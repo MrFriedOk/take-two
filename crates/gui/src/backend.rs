@@ -6,11 +6,13 @@ use std::{
     thread::{self},
 };
 
-use mpd::{idle::Idle, mpd::Mpd, song::Track, stream::Stream};
+use mpd::{
+    idle::Idle,
+    mpd::{Command, Event, Mpd},
+    song::Track,
+    stream::Stream,
+};
 use std::sync::Mutex;
-use tokio::task::yield_now;
-
-use crate::gui::{Command, Event};
 
 pub struct Backend {
     tx: Sender<Event>,
@@ -20,12 +22,12 @@ pub struct Backend {
 
 pub struct IdleBackend {
     idle: Idle,
-    tx: Sender<Event>,
 }
 
 impl IdleBackend {
-    pub fn new(idle: Idle, tx: Sender<Event>) -> Self {
-        Self { idle, tx }
+    pub fn new(subsystem: &str, tx: Sender<Event>) -> Self {
+        let idle = Idle::new(subsystem, tx);
+        Self { idle }
     }
 
     pub async fn listen(&self, addr: &str) -> std::io::Result<()> {
