@@ -24,7 +24,12 @@ use crate::{
     gui::{Command, Event},
 };
 
-fn init_idles<'a>(subsystems: [&'a str]) {}
+fn init_idles(tx: &Sender<Event>) {
+    let subsystems = ["mixer", "playlist", "output"];
+    let idle_backends: [IdleBackend] = [for subsystem in subsystems {
+        IdleBackend::new(Idle::new(subsystem), tx.clone())
+    }];
+}
 
 fn main() -> eframe::Result {
     let options = NativeOptions {
@@ -40,8 +45,8 @@ fn main() -> eframe::Result {
 
     let tracks = Arc::new(mutex);
 
-    let subsystems: [&'a str] = ["mixer", "playlist", "output"];
-    let idle_backends = [IdleBackend::new(Idle::new(MIXER), Sender::clone(&tx_e))];
+    init_idles(&tx_e);
+
     let mut backend = Backend::new(Arc::clone(&tracks), tx_e, rx_c);
 
     spawn(move || -> std::io::Result<()> {
