@@ -89,7 +89,7 @@ impl Song {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 pub struct Track {
     file: Box<str>,
 }

@@ -70,6 +70,8 @@ impl TakeTwo {
                 println!("{}", track.json().expect("serialize"));
             }
         });
+
+        println!("{:?}", self.tracks);
     }
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
@@ -107,7 +109,9 @@ impl TakeTwo {
         });
     }
 
-    fn home(&mut self, ui: &mut Ui) {}
+    fn home(&mut self, ui: &mut Ui) {
+        self.list(ui);
+    }
 
     fn queue(&mut self, ui: &mut Ui) {}
 
