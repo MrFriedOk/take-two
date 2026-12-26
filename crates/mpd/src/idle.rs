@@ -19,15 +19,18 @@ impl Idle {
     }
 
     pub async fn command(&self, addr: &str) -> std::io::Result<()> {
+        let command = &*format!("idle {}", self.subsystem);
         loop {
             let Ok(mut stream) = Stream::connect(addr).await else {
                 sleep(Duration::from_secs(2));
                 continue;
             };
 
-            let command = &*format!("idle {}", self.subsystem);
-
-            let lines = stream.command(command, addr).await?;
+            match stream.command(command, addr).await {
+                Ok(lines) => println!("{lines:?}"),
+                Err(_) => break,
+            };
         }
+        Err(std::io::Error::other("command loop broke"))
     }
 }
