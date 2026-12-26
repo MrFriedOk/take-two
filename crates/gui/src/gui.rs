@@ -1,6 +1,6 @@
 use std::sync::{
     Arc, Mutex,
-    mpsc::{Receiver, Sender, channel},
+    mpsc::{Receiver, Sender, TryRecvError, channel},
 };
 
 use eframe::Frame;
@@ -67,7 +67,20 @@ impl TakeTwo {
         ScrollArea::vertical().show_rows(ui, height, 5, |ui, range| todo!());
     }
 
-    fn update(&mut self) {}
+    fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        loop {
+            match self.rx.try_recv() {
+                Ok(event) => match event {
+                    Event::Status(status) => println!("{}", status.json().expect("serialize")),
+                },
+                Err(error) => match error {
+                    TryRecvError::Empty => break,
+                    TryRecvError::Disconnected => return Err(TryRecvError::Disconnected),
+                },
+            }
+        }
+        Ok(())
+    }
 }
 
 impl eframe::App for TakeTwo {
