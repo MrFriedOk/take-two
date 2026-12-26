@@ -26,6 +26,7 @@ impl Display for Event {
                 IdleEvent::Output => write(None),
                 IdleEvent::Playlist => write(None),
             },
+            Event::Image(picture) => write(Some(picture.size.to_string())),
         }
     }
 }
@@ -33,11 +34,13 @@ impl Display for Event {
 pub enum Command {
     Status,
     Play(Option<usize>),
+    Image(Box<str>),
 }
 
 pub enum Event {
     Status(Status),
     Idle(IdleEvent),
+    Image(Picture),
 }
 
 pub enum IdleEvent {
@@ -175,11 +178,18 @@ impl<'a> Mpd<'a> {
         todo!()
     }
 
-    pub async fn picture(&mut self, arg: &str, offset: &str) -> Result<Picture, PictureError> {
+    pub async fn picture(
+        &mut self,
+        arg: &str,
+        offset: Option<&str>,
+    ) -> Result<Picture, PictureError> {
         static READ_PIC: &str = "readpicture";
         static ALBUM_ART: &str = "albumart";
 
-        let offset = offset.parse::<u64>().expect("bad offset");
+        let offset = offset
+            .unwrap_or_default()
+            .parse::<u64>()
+            .expect("bad offset");
 
         let read_pic = format!("{READ_PIC} {arg} {offset}");
         let album_art = format!("{ALBUM_ART} {arg} {offset}");

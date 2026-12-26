@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
+use crate::mpd::Mpd;
+
 #[derive(Serialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct Song {
@@ -108,5 +110,13 @@ impl Track {
     fn first_to_track(pair: &(String, String)) -> Self {
         let file = pair.1.clone().into_boxed_str();
         Self { file }
+    }
+
+    pub fn to_song(&self) {
+        
+    }
+
+    pub fn image(&self) {
+        
     }
 }

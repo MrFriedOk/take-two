@@ -62,6 +62,9 @@ impl Backend {
                 Command::Play(option) => {
                     mpd.play(option).await?;
                 }
+                Command::Image(yuri) => {
+                    let picture = mpd.picture(yuri, None).await?;
+                }
             }
         }
 
