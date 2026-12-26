@@ -194,10 +194,10 @@ impl<'a> Mpd<'a> {
         static READ_PIC: &str = "readpicture";
         static ALBUM_ART: &str = "albumart";
 
-        let offset = offset
-            .unwrap_or_default()
-            .parse::<u64>()
-            .expect("bad offset");
+        let offset = match offset {
+            None => 0,
+            Some(str) => str.parse()?,
+        };
 
         let read_pic = format!("{READ_PIC} {arg} {offset}");
         let album_art = format!("{ALBUM_ART} {arg} {offset}");
