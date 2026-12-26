@@ -3,11 +3,13 @@ use std::io::StdoutLock;
 use std::io::Write;
 use std::sync::mpsc::RecvTimeoutError;
 use std::sync::mpsc::RecvTimeoutError::Timeout;
+use std::sync::mpsc::Sender;
 
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 
+use crate::mpd::Event;
 use crate::mpd::{ACK, OK};
 
 #[derive(Debug)]
@@ -84,10 +86,7 @@ impl Stream {
 
         let mut lines = Vec::new();
         loop {
-            let mut line = String::new();
-            self.reader.read_line(&mut line).await?;
-
-            let line = line.trim_end().to_string();
+            let line = self.read_line().await?;
 
             if line.is_empty() {
                 return Err(Error::Timeout);
@@ -124,10 +123,6 @@ impl Stream {
     pub async fn idle(&mut self, command: &str) -> std::io::Result<()> {
         self.write_all(command).await?;
 
-        while let Ok(string) = self.read_line().await {
-            println!("{string}");
-        }
-
-        Err(std::io::Error::other("idle loop broken"))
+        loop {}
     }
 }
