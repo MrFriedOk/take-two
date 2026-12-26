@@ -117,11 +117,12 @@ pub struct Picture {
 pub struct Volume(u8);
 
 #[derive(Serialize)]
-pub struct Playlist {}
+pub struct Playlist {
+    songs: Vec<Song>,
+}
 
 impl Playlist {
     fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
-        println!("{pairs:?}");
         Self {}
     }
     pub fn json(&self) -> serde_json::Result<String> {
