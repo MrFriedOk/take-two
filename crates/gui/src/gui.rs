@@ -51,6 +51,7 @@ impl Display for Event {
 
 pub enum Command {
     Status,
+    Play,
 }
 
 impl TakeTwo {
@@ -101,7 +102,13 @@ impl TakeTwo {
     }
 
     fn playback(&mut self, ui: &mut Ui) {
-        Panel::bottom("playback").show(ui, |ui| todo!());
+        Panel::bottom("playback").exact_size(75.).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                if ui.button("play").clicked() {
+                    self.tx.send(Command::Play);
+                }
+            })
+        });
     }
 }
 

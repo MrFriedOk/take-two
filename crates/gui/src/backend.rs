@@ -41,6 +41,9 @@ impl Backend {
                             println!("{}", error.0);
                         };
                     }
+                    Command::Play => {
+                        mpd.play(0).await?;
+                    }
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => continue,
