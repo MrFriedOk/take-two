@@ -133,12 +133,15 @@ impl Into<std::io::Error> for PlaylistError {
 }
 
 impl Playlist {
-    fn from_list(list: &Vec<Vec<(String, String)>>) -> Self {
+    fn from_list(list: &Vec<Vec<(String, String)>>) -> Result<Self, PlaylistError> {
         let songs = list
             .iter()
-            .map(|pairs| Song::from_pairs(pairs).expect("SHOULDN'T BREAK ANYWAY"))
-            .collect::<Vec<Song>>();
-        Self { songs }
+            .map(|pairs| -> Result<Song, SongError> { Song::from_pairs(pairs) })
+            .collect::<Vec<Result<Song, SongError>>>();
+
+        Ok(Self {
+            songs: songs.iter().map(|result| result.is_ok()),
+        })
     }
     pub fn json(&self) -> serde_json::Result<String> {
         let pretty = json!(&self);
