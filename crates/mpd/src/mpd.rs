@@ -134,6 +134,12 @@ impl Into<std::io::Error> for PlaylistError {
     }
 }
 
+impl Into<std::io::Error> for PictureError {
+    fn into(self) -> std::io::Error {
+        std::io::Error::other("couldn't get picture")
+    }
+}
+
 impl Playlist {
     fn from_list(list: &Vec<Vec<(String, String)>>) -> Result<Self, PlaylistError> {
         let mut songs = Vec::new();

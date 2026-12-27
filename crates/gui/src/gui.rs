@@ -68,7 +68,7 @@ impl TakeTwo {
     }
 
     fn list(&mut self, ui: &mut Ui) {
-        static PLACEHOLDER: &Path = Path::new("../assets/placeholder.png");
+        let placeholder = Path::new("../assets/placeholder.png");
         let height = ui.text_style_height(&TextStyle::Body);
         let guard = self.tracks.lock().expect("lock mutex");
         ScrollArea::vertical().show_rows(ui, height, guard.len(), |ui, range| {
@@ -77,7 +77,7 @@ impl TakeTwo {
                     ui.vertical(|ui| {
                         let image = match track.image(self.tx, self.rx) {
                             Some(picture) => picture.to_image_source(),
-                            None => PLACEHOLDER,
+                            None => placeholder,
                         };
 
                         let source = include_image!(image);
