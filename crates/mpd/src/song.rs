@@ -136,10 +136,9 @@ impl Track {
             Err(error) => eprintln!("{error}"),
         }
 
-        match rx.try_recv() {
+        match rx.recv() {
             Ok(event) => match event {
                 Event::Image(picture) => return Some(picture),
-
                 _ => eprintln!("somehow didn't get image back"),
             }
             Err(error) => eprintln!("{error}")

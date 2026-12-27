@@ -1,6 +1,9 @@
-use std::sync::{
-    Arc, Mutex,
-    mpsc::{Receiver, Sender, TryRecvError, channel},
+use std::{
+    path::Path,
+    sync::{
+        Arc, Mutex,
+        mpsc::{Receiver, Sender, TryRecvError, channel},
+    },
 };
 
 use eframe::Frame;
@@ -63,13 +66,19 @@ impl TakeTwo {
     }
 
     fn list(&mut self, ui: &mut Ui) {
+        static PLACEHOLDER: &Path = Path::new("../../assets/placeholder.png");
         let height = ui.text_style_height(&TextStyle::Body);
         let guard = self.tracks.lock().expect("lock mutex");
         ScrollArea::vertical().show_rows(ui, height, guard.len(), |ui, range| {
             for track in guard.iter() {
                 ui.push_id(track.file.clone(), |ui| {
                     ui.vertical(|ui| {
-                        ui.image(track.image(self.tx, self.rx).to_image_source());
+                        let image = match track.image(self.tx, self.rx) {
+                            Some(picture) => picture,
+                            None => PLACEHOLDER,
+                        };
+
+                        ui.image();
                         ui.horizontal(|ui| {
                             ui.label("hi");
                         })
