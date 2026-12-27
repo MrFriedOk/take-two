@@ -112,6 +112,7 @@ pub struct Picture {
     mime_type: Option<MimeType>,
     binary: u64, //ngl i dont really know what this is
     bytes: Box<[u8]>,
+    path: Box<Path>,
 }
 
 pub struct Volume(u8);
@@ -172,11 +173,14 @@ impl Picture {
         let mime_type = None;
         let binary = 0;
         let bytes: Box<[u8]> = Vec::from([1]).into_boxed_slice();
+        let path = Path::new("");
+        let boxed_path = Box::new(*path);
         Self {
             size,
             mime_type,
             binary,
             bytes,
+            path: boxed_path,
         }
     }
 
@@ -187,7 +191,7 @@ impl Picture {
 
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
         println!("{pairs:?}");
-        Picture::new()
+        Self::new()
     }
 
     pub fn json(&self) -> Result<String, serde_json::Error> {
