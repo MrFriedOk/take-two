@@ -69,21 +69,25 @@ impl TakeTwo {
     }
 
     fn list(&mut self, ui: &mut Ui) {
-        let placeholder = Path::new("../assets/placeholder.png");
         let height = ui.text_style_height(&TextStyle::Body);
         let guard = self.tracks.lock().expect("lock mutex");
         ScrollArea::vertical().show_rows(ui, height, guard.len(), |ui, range| {
             for track in guard.iter() {
                 ui.push_id(track.file.clone(), |ui| {
                     ui.vertical(|ui| {
-                        let source = match track.image(&self.tx, &self.rx) {
-                            Some(picture) => Image::from_uri(picture.to_image_source()).source(ui),
-                            None => include_image!(placeholder),
+                        let option = track.image(&self.tx, &self.rx);
+                        let source = match option {
+                            Some(picture) => {
+                                let picture = picture;
+                                let uri = picture.uri();
+                                Image::from_uri(uri).source(ui)
+                            }
+                            None => include_image!("../assets/placeholder.png"),
                         };
 
                         ui.image(source);
                         ui.horizontal(|ui| {
-                            ui.label(track.file);
+                            ui.label(&track.file);
                         })
                     })
                 });

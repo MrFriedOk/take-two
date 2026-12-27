@@ -59,6 +59,7 @@ pub enum VolError {
     NoPlaying,
 }
 
+#[derive(Debug)]
 pub enum PictureError {
     NoPicture,
     Serialize,
@@ -184,7 +185,7 @@ impl Picture {
         }
     }
 
-    pub fn to_image_source(&self) -> Cow<'_, str> {
+    pub fn uri(&self) -> Cow<'_, str> {
         println!("to image source");
         self.path.to_string_lossy()
     }
