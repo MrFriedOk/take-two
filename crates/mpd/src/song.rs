@@ -1,9 +1,9 @@
-use std::path::{Path, PathBuf};
+use std::{path::{Path, PathBuf}, sync::mpsc::{Receiver, Sender}};
 
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
-use crate::mpd::Mpd;
+use crate::mpd::{Command, Event, Mpd, Picture};
 
 #[derive(Serialize,Debug)]
 #[serde(rename_all = "PascalCase")]
@@ -122,7 +122,17 @@ impl Track {
         
     }
 
-    pub fn image(&self) {
-        
+    fn real_uri(&self) -> Box<str> {
+        let file = self.file.clone();
+
+        String::from(format!("{file}")).into_boxed_str()
+    }
+
+    pub fn image(&self, tx: Sender<Command>, rx: Receiver<Event>) -> Picture {
+        let path = self.real_uri();
+        println!("{path}");
+       tx.send(Command::Image(path))?;
+
+        Picture::new()
     }
 }
