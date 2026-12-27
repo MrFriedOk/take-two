@@ -1,6 +1,6 @@
 use std::{error::Error, io::BufRead};
 
-use clap::{Command, Parser};
+use clap::{Arg, Command, Parser};
 
 use mpd::mpd::Mpd;
 use mpd::stream::Stream;
@@ -32,9 +32,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let subcommands_str = ["volume"];
 
-    let matches = Command::new("h").subcommand(Command::new("volume"));
+    let matches = Command::new("h")
+        .subcommand(Command::new("volume").arg(Arg::new("prompt").required(true).num_args(1..2)))
+        .get_matches();
 
-    println!("{args:?}");
+    if let Some((s, t)) = matches.subcommand() {
+        println!("{} {:?}", s, t);
+    }
 
     Ok(())
 }
