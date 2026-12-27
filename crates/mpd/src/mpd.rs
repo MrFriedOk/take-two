@@ -1,4 +1,5 @@
 use core::error;
+use std::borrow::Cow;
 use std::fmt::{Display, Formatter};
 use std::num::ParseIntError;
 use std::path::{Path, PathBuf};
@@ -189,9 +190,9 @@ impl Picture {
         }
     }
 
-    pub fn to_image_source(&self) -> &Path {
+    pub fn to_image_source(&self) -> Cow<'_, str> {
         println!("to image source");
-        Path::new("")
+        self.path.to_string_lossy()
     }
 
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {

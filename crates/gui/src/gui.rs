@@ -76,7 +76,7 @@ impl TakeTwo {
             for track in guard.iter() {
                 ui.push_id(track.file.clone(), |ui| {
                     ui.vertical(|ui| {
-                        let image = match track.image(self.tx, self.rx) {
+                        let source = match track.image(&self.tx, &self.rx) {
                             Some(picture) => Image::from_uri(picture.to_image_source()).source(ui),
                             None => include_image!(placeholder),
                         };
