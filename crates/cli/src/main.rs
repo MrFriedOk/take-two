@@ -1,6 +1,6 @@
 use std::{error::Error, io::BufRead};
 
-use clap::Parser;
+use clap::{Command, Parser};
 
 use mpd::mpd::Mpd;
 use mpd::stream::Stream;
@@ -28,7 +28,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let stream = Stream::connect(addr).await?;
     let mut mpd = Mpd::new(stream, &addr);
 
-    let args = Args::parse();
+    //let args = Args::parse();
+
+    let subcommands_str = ["volume"];
+
+    let matches = Command::new("h").subcommand(Command::new("volume"));
 
     println!("{args:?}");
 
