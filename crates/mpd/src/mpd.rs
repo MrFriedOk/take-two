@@ -78,24 +78,24 @@ impl From<ParseIntError> for PictureError {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 pub enum MimeType {
     Image(Image),
     Text(Text),
     Application(Application),
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 pub enum Text {
     Plain(Box<str>),
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 pub enum Application {
     Json,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 pub enum Image {
     Png,
     Jpeg,
@@ -107,7 +107,7 @@ pub struct Mpd<'a> {
     addr: &'a str,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 pub struct Picture {
     size: u64,
     mime_type: Option<MimeType>,
@@ -132,12 +132,6 @@ enum PlaylistError {
 impl Into<std::io::Error> for PlaylistError {
     fn into(self) -> std::io::Error {
         std::io::Error::other("playlist error")
-    }
-}
-
-impl Into<std::io::Error> for PictureError {
-    fn into(self) -> std::io::Error {
-        std::io::Error::other("couldn't get picture")
     }
 }
 

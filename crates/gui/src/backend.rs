@@ -63,7 +63,10 @@ impl Backend {
                     mpd.play(option).await?;
                 }
                 Command::Image(yuri) => {
-                    let picture = mpd.picture(&yuri.to_string(), None).await?;
+                    let picture = mpd
+                        .picture(&yuri.to_string(), None)
+                        .await
+                        .expect("get picture");
                     if let Err(error) = self.tx.send(Event::Image(picture)) {
                         eprintln!("{}", error.0);
                     }
