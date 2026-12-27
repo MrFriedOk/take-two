@@ -33,11 +33,19 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let subcommands_str = ["volume"];
 
     let matches = Command::new("h")
-        .subcommand(Command::new("volume").arg(Arg::new("prompt").required(true).num_args(1..2)))
+        .subcommand(Command::new("volume").arg(Arg::new("prompt").required(true).num_args(2)))
         .get_matches();
 
-    if let Some((s, t)) = matches.subcommand() {
-        println!("{} {:?}", s, t);
+    if let Some((subcommand, matches)) = matches.subcommand() {
+        let prompt = matches
+            .get_many::<String>("prompt")
+            .expect("bad input")
+            .cloned()
+            .collect::<Vec<String>>();
+
+        for t in prompt {
+            println!("{t}");
+        }
     }
 
     Ok(())
