@@ -64,6 +64,9 @@ impl Backend {
                 }
                 Command::Image(yuri) => {
                     let picture = mpd.picture(&yuri.to_string(), None).await?;
+                    if let Err(error) = self.tx.send(Event::Image(picture)) {
+                        eprintln!("{}", error.0);
+                    }
                 }
             }
         }
