@@ -128,11 +128,23 @@ impl Track {
         String::from(format!("{file}")).into_boxed_str()
     }
 
-    pub fn image(&self, tx: Sender<Command>, rx: Receiver<Event>) -> Picture {
+    pub fn image(&self, tx: Sender<Command>, rx: Receiver<Event>) -> Option<Picture> {
         let path = self.real_uri();
         println!("{path}");
-       tx.send(Command::Image(path))?;
+       match tx.send(Command::Image(path)) {
+            Ok(()) => println!("OK"),
+            Err(error) => eprintln!("{error}"),
+        }
 
-        Picture::new()
+        match rx.try_recv() {
+            Ok(event) => match event {
+                Event::Image(picture) => return Some(picture),
+
+                _ => eprintln!("somehow didn't get image back"),
+            }
+            Err(error) => eprintln!("{error}")
+        };
+
+        None
     }
 }

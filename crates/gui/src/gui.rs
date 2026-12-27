@@ -69,7 +69,7 @@ impl TakeTwo {
             for track in guard.iter() {
                 ui.push_id(track.file.clone(), |ui| {
                     ui.vertical(|ui| {
-                        ui.image(track.image().to_image_source());
+                        ui.image(track.image(self.tx, self.rx).to_image_source());
                         ui.horizontal(|ui| {
                             ui.label("hi");
                         })

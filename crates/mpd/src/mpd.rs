@@ -180,6 +180,10 @@ impl Picture {
         }
     }
 
+    pub fn to_image_source() {
+        println!("to image source")
+    }
+
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
         println!("{pairs:?}");
         Picture::new()
