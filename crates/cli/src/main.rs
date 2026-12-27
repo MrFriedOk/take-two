@@ -53,8 +53,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
     Err(clap::Error::raw(clap::error::ErrorKind::InvalidValue, "s"))?
 }
 
-async fn commands(mpd: Mpd<'_>, subcommand: &str, args: Vec<&str>) -> Result<(), &'static str> {
+async fn commands(mpd: Mpd<'_>, subcommand: &str, args: Vec<&str>) -> Result<&'static str, &'static str> {
+    let run = |args: &[&str]| {println!("{args:?}")};
     match subcommand {
+        "volume" => {run(&args)},
         _ => Err(BAD)
     }
 }
