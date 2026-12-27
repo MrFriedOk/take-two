@@ -37,21 +37,21 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .get_matches();
 
     if let Some((subcommand, matches)) = matches.subcommand() {
-        let prompt = matches
+        let args = matches
             .get_many::<String>("prompt")
             .expect("bad input")
-            .cloned()
-            .collect::<Vec<String>>();
+            .map(|string| &**string)
+            .collect::<Vec<&str>>();
 
-        for t in prompt {
-            println!("{t}");
-        }
+        commands(mpd, subcommand, args);
+
+        return Ok(());
     }
 
-    Ok(())
+    Err(clap::Error::raw(clap::error::ErrorKind::InvalidValue, "s"))?
 }
 
-async fn commands(line: String, mpd: &mut Mpd<'_>) -> Result<String, String> {
+async fn commands(mpd: Mpd<'_>, subcommand: &str, args: Vec<&str>) -> Result<String, String> {
     let parts = line.split_whitespace().collect::<Vec<&str>>();
     match parts.as_slice() {
         ["volume"] => {
