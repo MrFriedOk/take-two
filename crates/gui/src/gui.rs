@@ -68,7 +68,7 @@ impl TakeTwo {
     }
 
     fn list(&mut self, ui: &mut Ui) {
-        static PLACEHOLDER: &Path = Path::new("../../assets/placeholder.png");
+        static PLACEHOLDER: &Path = Path::new("../assets/placeholder.png");
         let height = ui.text_style_height(&TextStyle::Body);
         let guard = self.tracks.lock().expect("lock mutex");
         ScrollArea::vertical().show_rows(ui, height, guard.len(), |ui, range| {
@@ -84,7 +84,7 @@ impl TakeTwo {
 
                         ui.image(source);
                         ui.horizontal(|ui| {
-                            ui.label("hi");
+                            ui.label(track.file);
                         })
                     })
                 });

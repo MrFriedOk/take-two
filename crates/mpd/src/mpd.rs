@@ -173,14 +173,13 @@ impl Picture {
         let mime_type = None;
         let binary = 0;
         let bytes: Box<[u8]> = Vec::from([1]).into_boxed_slice();
-        let path = Path::new("");
-        let boxed_path = Box::new(*path);
+        let path: Box<Path> = Path::new("").into();
         Self {
             size,
             mime_type,
             binary,
             bytes,
-            path: boxed_path,
+            path,
         }
     }
 
