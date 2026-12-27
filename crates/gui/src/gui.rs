@@ -92,6 +92,7 @@ impl TakeTwo {
                         IdleEvent::Output => println!("idk what this is"),
                         IdleEvent::Playlist => println!("playlist popup"),
                     },
+                    Event::Image(picture) => println!("give image to track"),
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => break,
