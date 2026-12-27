@@ -8,7 +8,8 @@ use std::{
 
 use eframe::Frame;
 use egui::{
-    CentralPanel, Color32, Context, Panel, Popup, ScrollArea, TextStyle, Ui, Visuals, include_image,
+    CentralPanel, Color32, Context, Image, ImageSource, Panel, Popup, ScrollArea, TextStyle, Ui,
+    Visuals, include_image,
 };
 use mpd::{
     mpd::{Command, Event, IdleEvent, Mpd},
@@ -76,11 +77,9 @@ impl TakeTwo {
                 ui.push_id(track.file.clone(), |ui| {
                     ui.vertical(|ui| {
                         let image = match track.image(self.tx, self.rx) {
-                            Some(picture) => picture.to_image_source(),
-                            None => placeholder,
+                            Some(picture) => Image::from_uri(picture.to_image_source()).source(ui),
+                            None => include_image!(placeholder),
                         };
-
-                        let source = include_image!(image);
 
                         ui.image(source);
                         ui.horizontal(|ui| {
