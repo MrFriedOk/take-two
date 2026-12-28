@@ -40,14 +40,19 @@ async fn main() -> Result<(), Box<dyn Error>> {
         Command::Volume { interval, increase } => {
             if let Some(interval) = interval {
                 if let Some(increase) = increase {
-                    mpd.volume(interval, increase).await?
+                    mpd.volume(interval, increase)
+                        .await
+                        .map_err(|string| std::io::Error::other(string))?
                 } else {
                     return Err(std::io::Error::other(
                         "you might have forgotten to specify increase field",
                     ));
                 }
             } else {
-                mpd.getvol().await?
+                mpd.getvol()
+                    .await
+                    .map_err(|string| std::io::Error::other(string))?
+                    .to_string()
             }
         }
     };
