@@ -16,7 +16,7 @@ struct Args {
     options: Vec<String>,
 }
 
-const BAD: &str = "bad input!"
+const BAD: &str = "bad input!";
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -25,17 +25,14 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let addr: &str = &format!("{}:{}", IP, PORT);
 
     let mut stdout = std::io::stdout().lock();
-    let mut buffer = String::new();
 
     let stream = Stream::connect(addr).await?;
     let mut mpd = Mpd::new(stream, &addr);
 
     //let args = Args::parse();
 
-    let subcommands_str = ["volume"];
-
     let matches = Command::new("h")
-        .subcommand(Command::new("volume").arg(Arg::new("prompt").required(true).num_args(2)))
+        .subcommand(Command::new("volume").arg(Arg::new("prompt").required(true).num_args(0)))
         .get_matches();
 
     if let Some((subcommand, matches)) = matches.subcommand() {
@@ -45,7 +42,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
             .map(|string| &**string)
             .collect::<Vec<&str>>();
 
-        commands(mpd, subcommand, args);
+        let result = commands(mpd, subcommand, args).await?;
+
+        writeln!(stdout, "{result}");
 
         return Ok(());
     }
@@ -53,10 +52,22 @@ async fn main() -> Result<(), Box<dyn Error>> {
     Err(clap::Error::raw(clap::error::ErrorKind::InvalidValue, "s"))?
 }
 
-async fn commands(mpd: Mpd<'_>, subcommand: &str, args: Vec<&str>) -> Result<&'static str, &'static str> {
-    let run = |args: &[&str]| {println!("{args:?}")};
+async fn commands(
+    mpd: Mpd<'_>,
+    subcommand: &str,
+    args: Vec<&str>,
+) -> Result<&'static str, Box<dyn Error>> {
     match subcommand {
-        "volume" => {run(&args)},
-        _ => Err(BAD)
+        "volume" => {
+            let increase = args[1];
+            let volume = mpd.volume(,)
+            Ok(pretty)
+        },
+        "status" => {
+            let status = mpd.status().await?;
+            let pretty = &*status.json()?;
+            Ok(pretty)
+        }
+        _ => Err(Box::new(BAD)),
     }
 }
