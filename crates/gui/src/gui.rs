@@ -75,20 +75,21 @@ impl TakeTwo {
             for track in guard.iter() {
                 ui.push_id(track.file.clone(), |ui| {
                     ui.vertical(|ui| {
-                        let option = track.image(&self.tx, &self.rx);
-                        let source = match option {
-                            Some(picture) => {
-                                let picture = picture;
-                                let uri = picture.uri();
-                                Image::from_uri(uri).source(ui)
-                            }
-                            None => include_image!("../assets/placeholder.png"),
-                        };
+                        //let option = track.image(&self.tx, &self.rx);
+                        //let source = match option {
+                        //    Some(picture) => {
+                        //        let picture = picture;
+                        //        let uri = picture.uri();
+                        //        Image::from_uri(uri).source(ui)
+                        //    }
+                        //    None => include_image!("../assets/placeholder.png"),
+                        //};
 
-                        ui.image(source);
+                        //ui.image(source);
                         ui.horizontal(|ui| {
                             ui.label(&track.file);
-                        })
+                        });
+                        println!("image would be here, enjoy this spam instead");
                     })
                 });
             }
