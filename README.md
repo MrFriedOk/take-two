@@ -27,9 +27,9 @@ On ports, there is currently no customizable address, so the app only works with
 Refer to the official MPD installation and configuring guide, but here is a basic setup:
 
 - Install MPD, either as a package with a package manager (`pacman`,`apt`, etc.) or build from source. Please refer to the [guide](https://mpd.readthedocs.io/en/latest/user.html#installation). Windows users may need to build from source, I haven't tested on windows.
-- [configure MPD](https://mpd.readthedocs.io/en/latest/user.html#installation). I do not remember if MPD sets up a basic config for you, but here is a basic config:
+- [configure MPD](https://mpd.readthedocs.io/en/latest/user.html#installation). I do not remember if MPD sets up a basic config for you, but here is a basic config (in `.config/mpd.conf`):
 
-```mpd.conf
+```
 db_file "~/.config/mpd/database"
 log_file    "syslog"
 
@@ -59,6 +59,19 @@ bind_to_address "localhost"
 > PulseAudio is old (this config is directly from my own config), Pipewire is supported and can be subsituted by replacing the `type` field with `pipewire`, and `name` field with `Pipewire`. If you use Pipewire but want PulseAudio output, there are packages to (`pipewire-pulse`) to help.
 >
 > Note that `fifo` is not required, but I listed it because I will probably try to add a visualizer in the future.
+
+- Start MPD if you haven't already, and restart it if you configured MPD. MPD supports `systemd`, or you can simply run `mpd` and it starts.
+- With MPD configured and the music directory properly set and with music in the directory, the app should work. Note that, as of now, you can't add new songs to a playlist using this app. Use `mpc` or some other package to do so. I find `ncmpcpp` the easiest, since it has a full TUI.
+
+### Installing
+
+- Get the [latest release]()'s binary according to your system (I have NOT tested Windows, as stated).
+
+#### Building from source
+
+- Get source code however you want (clone repo, download `.zip`, whatever).
+- Install [Rust](https://rust-lang.org/tools/install/)
+- Run `cargo build --release` under the GUI/CLI dir. For example, in `crates/cli`, `cargo build --release`. Your release will be under the project root at `target/release/binary`.
 
 ## Features
 
