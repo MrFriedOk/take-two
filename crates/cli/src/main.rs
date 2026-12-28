@@ -1,6 +1,6 @@
 use std::{error::Error, io::BufRead};
 
-use clap::{Arg, Command, Parser};
+use clap::{Arg, Parser, Subcommand};
 
 use mpd::mpd::Mpd;
 use mpd::stream::Stream;
@@ -8,12 +8,17 @@ use std::io::{Write, stdin};
 use tokio::io::AsyncWriteExt;
 
 #[derive(Parser, Debug)]
-struct Args {
-    #[arg(short, long)]
-    command: String,
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
 
-    #[arg(short, long)]
-    options: Vec<String>,
+#[derive(Subcommand)]
+enum Command {
+    Volume {
+        interval: Option<u8>,
+        increase: Option<bool>,
+    },
 }
 
 //const BAD: &str = "bad input!";
@@ -29,42 +34,24 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let stream = Stream::connect(addr).await?;
     let mut mpd = Mpd::new(stream, &addr);
 
-    //let args = Args::parse();
+    let cli = Cli::parse();
 
-    let matches = Command::new("h")
-        .subcommand(
-            Command::new("volume")
-                .arg(Arg::new("prompt").required(true).num_args(0))
-                .arg(Arg::new("interval")),
-        )
-        .get_matches();
-
-    if let Some((subcommand, matches)) = matches.subcommand() {
-        let args = matches
-            .get_many::<String>("prompt")
-            .expect("bad input")
-            .map(|string| &**string)
-            .collect::<Vec<&str>>();
-
-        //let result = commands(mpd, subcommand, args).await?;
-
-        let result = match subcommand {
-            "volume" => {
-                let volume = mpd.volume(2, false).await?;
-                &volume
+    let out = match cli.command {
+        Command::Volume { interval, increase } => {
+            if let Some(interval) = interval {
+                if let Some(increase) = increase {
+                    mpd.volume(interval, increase).await?
+                } else {
+                    return Err(std::io::Error::other(
+                        "you might have forgotten to specify increase field",
+                    ));
+                }
+            } else {
+                mpd.getvol().await?
             }
-            "status" => {
-                let status = mpd.status().await?;
-                let pretty = status.json()?;
-                &*pretty
-            }
-            _ => return Err(Box::from("s")),
-        };
+        }
+    };
 
-        writeln!(stdout, "{result}");
-
-        return Ok(());
-    }
-
-    Err(clap::Error::raw(clap::error::ErrorKind::InvalidValue, "s"))?
+    writeln!(stdout, "{out}");
+    Ok(())
 }
