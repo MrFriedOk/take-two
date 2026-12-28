@@ -22,6 +22,7 @@ enum Command {
     Play,
     Toggle,
     Status,
+    Current,
 }
 
 //const BAD: &str = "bad input!";
@@ -71,6 +72,13 @@ async fn main() -> std::io::Result<()> {
         Command::Status => {
             let status = mpd.status().await?;
             status.json()?
+        }
+        Command::Current => {
+            let song = mpd
+                .current_song()
+                .await
+                .map_err(|_| std::io::Error::other("couldn't get song"))?;
+            song.json()?
         }
     };
 
