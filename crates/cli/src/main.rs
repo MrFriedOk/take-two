@@ -26,7 +26,9 @@ enum Command {
     Stop,
     Prev,
     Next,
-    Update,
+    Update {
+        uri: Option<Box<str>>,
+    },
     Playlist,
 }
 
@@ -97,7 +99,15 @@ async fn main() -> std::io::Result<()> {
             mpd.prev().await?;
             String::from("")
         }
-        Command::Update => mpd.update(),
+        Command::Update { uri } => {
+            let uri = uri.map(|boxed| &*boxed);
+            mpd.update(uri);
+            String::from("")
+        }
+        Command::Playlist => {
+            let playlist = mpd.playlist().await?;
+            playlist.json()?
+        }
     };
 
     writeln!(stdout, "{out}");
