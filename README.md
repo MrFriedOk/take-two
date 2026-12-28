@@ -24,6 +24,42 @@ As of now, the project does not set up MPD for you and has to be done before usi
 
 On ports, there is currently no customizable address, so the app only works with the default MPD address (`127.0.0.1:6600`).
 
+Refer to the official MPD installation and configuring guide, but here is a basic setup:
+
+- Install MPD, either as a package with a package manager (`pacman`,`apt`, etc.) or build from source. Please refer to the [guide](https://mpd.readthedocs.io/en/latest/user.html#installation). Windows users may need to build from source, I haven't tested on windows.
+- [configure MPD](https://mpd.readthedocs.io/en/latest/user.html#installation). I do not remember if MPD sets up a basic config for you, but here is a basic config:
+
+```mpd.conf
+db_file "~/.config/mpd/database"
+log_file    "syslog"
+
+music_directory "~/Music"
+auto_update "yes"
+playlist_directory  "~/.config/mpd/playlists"
+pid_file    "~/.config/mpd/pid"
+state_file  "~/.local/state/mpd/state"
+sticker_file    "~/.config/mpd/sticker.sql"
+
+audio_output {
+    type "pulse"
+    name "PulseAudio output"
+}
+
+audio_output {
+    type    "fifo"
+    name    "my_fifo"
+    path    "/tmp/mpd.fifo"
+    format  "44100:16:2"
+}
+
+bind_to_address "localhost"
+```
+
+> [!NOTE]
+> PulseAudio is old (this config is directly from my own config), Pipewire is supported and can be subsituted by replacing the `type` field with `pipewire`, and `name` field with `Pipewire`. If you use Pipewire but want PulseAudio output, there are packages to (`pipewire-pulse`) to help.
+>
+> Note that `fifo` is not required, but I listed it because I will probably try to add a visualizer in the future.
+
 ## Features
 
 ### CLI
@@ -50,13 +86,13 @@ I had a little help starting up the async interface with MPD, but I quickly unde
 
 ## License
 
-Licensed under MIT, see [`LICENSE`](./LICENSE).
+Licensed with MIT License, see [`LICENSE`](./LICENSE).
 
 ## References
 
-    - [MPD Docs](https://mpd.readthedocs.io/en/latest/index.html)
-    - [`clap`](https://docs.rs/clap/latest/clap/)
-    - [`tokio`](https://tokio.rs/)
-    - [`egui`](https://docs.rs/egui/latest/egui/index.html)
-    - [`serde-json`](https://docs.rs/serde_json/latest/serde_json/)
-    - [`serde`](https://docs.rs/serde/latest/serde/)
+- [MPD Docs](https://mpd.readthedocs.io/en/latest/index.html)
+- [`clap`](https://docs.rs/clap/latest/clap/)
+- [`tokio`](https://tokio.rs/)
+- [`egui`](https://docs.rs/egui/latest/egui/index.html)
+- [`serde-json`](https://docs.rs/serde_json/latest/serde_json/)
+- [`serde`](https://docs.rs/serde/latest/serde/)
