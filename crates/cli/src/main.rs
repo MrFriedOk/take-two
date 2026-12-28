@@ -16,7 +16,7 @@ struct Args {
     options: Vec<String>,
 }
 
-const BAD: &str = "bad input!";
+//const BAD: &str = "bad input!";
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -32,7 +32,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
     //let args = Args::parse();
 
     let matches = Command::new("h")
-        .subcommand(Command::new("volume").arg(Arg::new("prompt").required(true).num_args(0)))
+        .subcommand(
+            Command::new("volume")
+                .arg(Arg::new("prompt").required(true).num_args(0))
+                .arg(Arg::new("interval")),
+        )
         .get_matches();
 
     if let Some((subcommand, matches)) = matches.subcommand() {
@@ -42,7 +46,20 @@ async fn main() -> Result<(), Box<dyn Error>> {
             .map(|string| &**string)
             .collect::<Vec<&str>>();
 
-        let result = commands(mpd, subcommand, args).await?;
+        //let result = commands(mpd, subcommand, args).await?;
+
+        let result = match subcommand {
+            "volume" => {
+                let volume = mpd.volume(2, false).await?;
+                &volume
+            }
+            "status" => {
+                let status = mpd.status().await?;
+                let pretty = status.json()?;
+                &*pretty
+            }
+            _ => return Err(Box::from("s")),
+        };
 
         writeln!(stdout, "{result}");
 
@@ -50,24 +67,4 @@ async fn main() -> Result<(), Box<dyn Error>> {
     }
 
     Err(clap::Error::raw(clap::error::ErrorKind::InvalidValue, "s"))?
-}
-
-async fn commands(
-    mpd: Mpd<'_>,
-    subcommand: &str,
-    args: Vec<&str>,
-) -> Result<&'static str, Box<dyn Error>> {
-    match subcommand {
-        "volume" => {
-            let increase = args[1];
-            let volume = mpd.volume(,)
-            Ok(pretty)
-        },
-        "status" => {
-            let status = mpd.status().await?;
-            let pretty = &*status.json()?;
-            Ok(pretty)
-        }
-        _ => Err(Box::new(BAD)),
-    }
 }
