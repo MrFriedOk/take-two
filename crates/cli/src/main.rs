@@ -100,7 +100,8 @@ async fn main() -> std::io::Result<()> {
             String::from("")
         }
         Command::Update { uri } => {
-            mpd.update(uri.map(|string| string.as_str()));
+            let uri = uri.as_ref().map(|string| string.as_str());
+            mpd.update(uri).await?;
             String::from("")
         }
         Command::Playlist => {
