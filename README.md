@@ -18,6 +18,12 @@ I need the library for GUI, and making the CLI helped me try to build it with mo
 
 Before I revamped the CLI, I started GUI. I wasn't surprised by how similar it is to `ratatui`, which I have some experience with. One of the major difference, though, is that `egui` obviously has a lot more moving parts. I expect to learn these like I did with QML, and hopefully I can get fast at UI in Rust.
 
+## Using
+
+As of now, the project does not set up MPD for you and has to be done before using. Trying to use this app without MPD set up will fail, since it'd be trying to connect to a port that isn't there.
+
+On ports, there is currently no customizable address, so the app only works with the default MPD address (`127.0.0.1:6600`).
+
 ## Features
 
 ### CLI
@@ -36,6 +42,21 @@ You can also get help for individual commands by specifying the command, then ap
 
 Very bare, I wasn't going to develop GUI from the beginning.
 
+All of the songs that MPD finds are listed and scrollable. They don't do anything, but if you hit the play button, it... plays MPD. GUI is not done.
+
 ## LLM Use
 
 I had a little help starting up the async interface with MPD, but I quickly understood what I was doing. Same with `egui` (though, I still don't know much about it). No AI-generated code remains in the source.
+
+## License
+
+Licensed under MIT, see [`LICENSE`](./LICENSE).
+
+## References
+
+    - [MPD Docs](https://mpd.readthedocs.io/en/latest/index.html)
+    - [`clap`](https://docs.rs/clap/latest/clap/)
+    - [`tokio`](https://tokio.rs/)
+    - [`egui`](https://docs.rs/egui/latest/egui/index.html)
+    - [`serde-json`](https://docs.rs/serde_json/latest/serde_json/)
+    - [`serde`](https://docs.rs/serde/latest/serde/)
