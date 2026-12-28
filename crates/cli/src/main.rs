@@ -27,7 +27,7 @@ enum Command {
     Prev,
     Next,
     Update {
-        uri: Option<Box<str>>,
+        uri: Option<String>,
     },
     Playlist,
 }
@@ -100,8 +100,7 @@ async fn main() -> std::io::Result<()> {
             String::from("")
         }
         Command::Update { uri } => {
-            let uri = uri.map(|boxed| &*boxed);
-            mpd.update(uri);
+            mpd.update(uri.map(|string| string.as_str()));
             String::from("")
         }
         Command::Playlist => {
