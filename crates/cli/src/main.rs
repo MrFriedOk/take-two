@@ -7,7 +7,7 @@ use mpd::stream::Stream;
 use std::io::{Write, stdin};
 use tokio::io::AsyncWriteExt;
 
-#[derive(Parser, Debug)]
+#[derive(Parser)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -19,12 +19,15 @@ enum Command {
         interval: Option<u8>,
         increase: Option<bool>,
     },
+    Play,
+    Toggle,
+    Status,
 }
 
 //const BAD: &str = "bad input!";
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn Error>> {
+async fn main() -> std::io::Result<()> {
     static PORT: &str = "6600";
     static IP: &str = "127.0.0.1";
     let addr: &str = &format!("{}:{}", IP, PORT);
@@ -54,6 +57,20 @@ async fn main() -> Result<(), Box<dyn Error>> {
                     .map_err(|string| std::io::Error::other(string))?
                     .to_string()
             }
+        }
+        Command::Play => {
+            mpd.play(None).await?;
+            String::from("")
+        }
+        Command::Toggle => {
+            mpd.toggle()
+                .await
+                .map_err(|string| std::io::Error::other(string));
+            String::from("")
+        }
+        Command::Status => {
+            let status = mpd.status().await?;
+            status.json()?
         }
     };
 
