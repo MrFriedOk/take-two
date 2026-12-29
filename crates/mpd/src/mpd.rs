@@ -291,6 +291,18 @@ impl<'a> Mpd<'a> {
         todo!()
     }
 
+    pub async fn seek(&mut self, interval: f64, increase: bool) -> Result<(), SongError> {
+        static COMMAND: &str = "seekcur";
+
+        let sign = if increase { '+' } else { '-' };
+
+        let command = &*format!("{COMMAND} {sign}{interval}");
+
+        self.stream.command(command, &self.addr).await?;
+
+        Ok(())
+    }
+
     pub async fn picture(
         &mut self,
         arg: &str,
