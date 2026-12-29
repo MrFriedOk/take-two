@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
+use crate::picture::Picture;
 use crate::song::{self, Song, SongError, Track};
 use crate::status::{State, Status};
 use crate::stream::Stream;
@@ -39,6 +40,7 @@ pub enum Command {
     Play(Option<usize>),
     Image(Box<str>),
     Add(Box<str>, Option<u64>),
+    Seek(f64, bool),
 }
 
 pub enum Event {
@@ -88,29 +90,6 @@ impl From<std::io::Error> for Error {
     }
 }
 
-#[derive(Serialize, Debug)]
-pub enum MimeType {
-    Image(Image),
-    Text(Text),
-    Application(Application),
-}
-
-#[derive(Serialize, Debug)]
-pub enum Text {
-    Plain(Box<str>),
-}
-
-#[derive(Serialize, Debug)]
-pub enum Application {
-    Json,
-}
-
-#[derive(Serialize, Debug)]
-pub enum Image {
-    Png,
-    Jpeg,
-}
-
 pub enum Error {
     NoPlaying,
     Io(std::io::Error),
@@ -120,15 +99,6 @@ pub struct Mpd<'a> {
     stream: Stream,
     //status: Status,
     addr: &'a str,
-}
-
-#[derive(Serialize, Debug)]
-pub struct Picture {
-    size: u64,
-    mime_type: Option<MimeType>,
-    binary: u64, //ngl i dont really know what this is
-    bytes: Box<[u8]>,
-    path: Box<Path>,
 }
 
 pub struct Volume(u8);
@@ -180,39 +150,6 @@ impl Playlist {
 impl Volume {
     pub fn from_pair(pair: &(String, String)) -> Result<u8, ParseIntError> {
         pair.1.parse()
-    }
-}
-
-impl Picture {
-    pub fn new() -> Self {
-        let size = 0;
-        let mime_type = None;
-        let binary = 0;
-        let bytes: Box<[u8]> = Vec::from([1]).into_boxed_slice();
-        let path: Box<Path> = Path::new("").into();
-        Self {
-            size,
-            mime_type,
-            binary,
-            bytes,
-            path,
-        }
-    }
-
-    pub fn uri(&self) -> Cow<'_, str> {
-        println!("to image source");
-        self.path.to_string_lossy()
-    }
-
-    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
-        println!("{pairs:?}");
-        Self::new()
-    }
-
-    pub fn json(&self) -> Result<String, serde_json::Error> {
-        let pretty = json!(&self);
-
-        to_string(&pretty)
     }
 }
 

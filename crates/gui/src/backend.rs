@@ -77,6 +77,9 @@ impl Backend {
                         eprintln!("{}", error.0);
                     }
                 }
+                Command::Seek(interval, increase) => {
+                    mpd.seek(interval, increase).await?;
+                }
             }
         }
 
