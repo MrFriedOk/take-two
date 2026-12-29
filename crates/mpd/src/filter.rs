@@ -16,3 +16,18 @@ pub enum Operator {
     Equal,
     Not,
 }
+
+impl<'a> Filter<'a> {
+    pub fn str(&self) -> &str {
+        let operator = match self.operator {
+            Operator::Contains => "contains",
+            Operator::StartsWith => "starts-with",
+            Operator::Equal => "==",
+            Operator::Not => "!=",
+        };
+
+        let str = format!("r");
+
+        str.as_str()
+    }
+}
