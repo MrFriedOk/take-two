@@ -98,10 +98,8 @@ impl Stream {
             }
 
             if line.starts_with(ACK) {
-                'a: {
-                    let message = format!("{ACK}: {line}");
-                };
-                return Err(Error::Ack(message.as_ref()));
+                let message: &str = &*format!("{ACK}: {}", AsRef::as_ref(&line));
+                return Err(Error::Ack(&message));
             }
 
             if line == OK {
