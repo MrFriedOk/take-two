@@ -29,6 +29,7 @@ impl Display for Event {
                 IdleEvent::Playlist => write(None),
             },
             Event::Image(picture) => write(Some(picture.size.to_string())),
+            Event::Add => write(None),
         }
     }
 }
@@ -37,12 +38,14 @@ pub enum Command {
     Status,
     Play(Option<usize>),
     Image(Box<str>),
+    Add(Box<str>, Option<u64>),
 }
 
 pub enum Event {
     Status(Status),
     Idle(IdleEvent),
     Image(Picture),
+    Add,
 }
 
 pub enum IdleEvent {
@@ -251,9 +254,11 @@ impl<'a> Mpd<'a> {
         }
     }
 
-    pub async fn add(&mut self, uri: &str, position: Option<&str>) -> std::io::Result<()> {
+    pub async fn add(&mut self, uri: &str, position: Option<u64>) -> std::io::Result<()> {
         static COMMAND: &str = "add";
         let position = position.unwrap_or_default();
+
+        println!("{position}");
 
         let command = format!("{COMMAND} {uri} {position}");
 

@@ -71,6 +71,12 @@ impl Backend {
                         eprintln!("{}", error.0);
                     }
                 }
+                Command::Add(yuri, position) => {
+                    mpd.add(&yuri, position).await.expect("add song");
+                    if let Err(error) = self.tx.send(Event::Add) {
+                        eprintln!("{}", error.0);
+                    }
+                }
             }
         }
 
