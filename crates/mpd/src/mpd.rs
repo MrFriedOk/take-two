@@ -303,7 +303,24 @@ impl<'a> Mpd<'a> {
             .command_seperated(command, &self.addr, SEPRATOR)
             .await?;
 
-        println!("{lines:?}");
+        let songs = lines
+            .iter()
+            .map(|pairs| -> Result<Song, SongError> { Song::from_pairs(pairs) })
+            .collect::<Vec<Result<Song, SongError>>>();
+
+        let mut destination: Vec<Song> = Vec::new();
+
+        for song_result in songs {
+            if let Ok(song) = song_result {
+                destination.push(song)
+            } else {
+                continue;
+            }
+        }
+
+        for song in destination {
+            println!("{}", song.json()?)
+        }
 
         Ok(())
     }
