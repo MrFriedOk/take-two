@@ -112,7 +112,11 @@ async fn main() -> std::io::Result<()> {
             let playlist = mpd.playlist().await?;
             playlist.json()?
         }
-        Command::Add { uri, position } => mpd.add(uri, position),
+        Command::Add { uri, position } => {
+            let id = mpd.add(uri.as_str(), position).await?;
+            let str = &*format!("{}", id.to_string());
+            String::from(str)
+        }
     };
 
     writeln!(stdout, "{out}");
