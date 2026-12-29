@@ -297,10 +297,7 @@ impl<'a> Mpd<'a> {
 
         let command = &format!("{COMMAND} {}", filter.string());
 
-        println!("command: {command}");
         let lines = self.stream.command(command, &self.addr).await?;
-
-        println!("{lines:?}");
 
         Ok(())
     }
