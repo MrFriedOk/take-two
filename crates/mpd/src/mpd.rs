@@ -36,8 +36,6 @@ impl Display for Event {
     }
 }
 
-
-
 pub enum Command<'a> {
     Status,
     Play(Option<usize>),
@@ -293,7 +291,9 @@ impl<'a> Mpd<'a> {
             value,
         };
 
-        let lines = self.stream.command(, addr)
+        let lines = self.stream.command(&filter.string(), &self.addr).await?;
+
+        println!("{lines:?}");
 
         Ok(())
     }

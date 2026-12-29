@@ -18,7 +18,7 @@ pub enum Operator {
 }
 
 impl<'a> Filter<'a> {
-    pub fn str(&self) -> &str {
+    pub fn string(&self) -> String {
         let operator = match self.operator {
             Operator::Contains => "contains",
             Operator::StartsWith => "starts-with",
@@ -26,8 +26,12 @@ impl<'a> Filter<'a> {
             Operator::Not => "!=",
         };
 
-        let str = format!("r");
+        let option = match self.option {
+            FilterOption::Tag => "TAG",
+            FilterOption::File => "file",
+            FilterOption::Base => "base",
+        };
 
-        str.as_str()
+        format!("({option} {operator} {})", self.value)
     }
 }
