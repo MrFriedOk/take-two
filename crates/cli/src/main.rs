@@ -138,6 +138,9 @@ async fn main() -> std::io::Result<()> {
                 .join(" ");
             formatted
         }
+        Command::Find {
+    String::from("")
+}
     };
 
     writeln!(stdout, "{out}");

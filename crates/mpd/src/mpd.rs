@@ -28,6 +28,9 @@ impl Display for Event {
             },
             Event::Image(picture) => write(Some(picture.size.to_string())),
             Event::Add(id) => write(Some(id.to_string())),
+            Event::Find(result) => {
+                write(Some(result.json().map_err(|_| std::fmt::Error::default())?))
+            }
         }
     }
 }
@@ -38,6 +41,11 @@ pub enum Command {
     Image(Box<str>),
     Add(Box<str>, Option<u64>),
     Seek(f64, bool),
+    Find {
+        filter: Filter,
+        sort: Option<char>,
+        window: (u64, u64),
+    },
 }
 
 pub enum Event {
@@ -45,6 +53,7 @@ pub enum Event {
     Idle(IdleEvent),
     Image(Picture),
     Add(u64),
+    Find(Track),
 }
 
 pub enum IdleEvent {
