@@ -39,6 +39,6 @@ impl<'a> Filter<'a> {
             FilterOption::Base => "base",
         };
 
-        format!("({option} {operator} '{}')", self.value)
+        format!("{option} \"{}\"", self.value)
     }
 }
