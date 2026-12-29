@@ -69,6 +69,7 @@ impl Stream {
         match self.try_command(command).await {
             Err(error) => match error {
                 Error::Timeout => {
+                    println!("timeout");
                     let stream = Self::connect(addr).await?;
                     self.reader = stream.reader;
                     self.writer = stream.writer;
@@ -81,12 +82,14 @@ impl Stream {
         }
     }
 
-    async fn try_command(&mut self, command: &str) -> Result<Vec<(String, String)>, Error> {
+    async fn try_command(&mut self, command: &str) -> Result<Vec<(String, String)>, Error<'_>> {
         self.write_all(command).await?;
 
         let mut lines = Vec::new();
         loop {
             let line = self.read_line().await?;
+
+            println!("{line}");
 
             if line.is_empty() {
                 return Err(Error::Timeout);
@@ -146,7 +149,7 @@ impl Stream {
         Ok(line.trim_end().to_string())
     }
 
-    pub async fn idle(&mut self, command: &str) -> Result<Vec<(String, String)>, Error> {
+    pub async fn idle(&mut self, command: &str) -> Result<Vec<(String, String)>, Error<'_>> {
         self.try_command(command).await
     }
 }
