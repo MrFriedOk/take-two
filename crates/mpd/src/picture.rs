@@ -1,4 +1,4 @@
-use std::{borrow::Cow, path::Path};
+use std::{borrow::Cow, num::ParseIntError, path::Path};
 
 use serde::Serialize;
 use serde_json::{json, to_string};
@@ -33,6 +33,14 @@ pub enum Application {
 pub enum Image {
     Png,
     Jpeg,
+}
+
+#[derive(Debug)]
+pub enum PictureError {
+    NoPicture,
+    Serialize,
+    Io(std::io::Error),
+    Parse(ParseIntError),
 }
 
 impl Picture {

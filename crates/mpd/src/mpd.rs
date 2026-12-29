@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
-use crate::picture::Picture;
+use crate::picture::{Picture, PictureError};
 use crate::song::{self, Song, SongError, Track};
 use crate::status::{State, Status};
 use crate::stream::Stream;
@@ -62,14 +62,6 @@ pub enum StatusError {
 
 pub enum VolError {
     NoPlaying,
-}
-
-#[derive(Debug)]
-pub enum PictureError {
-    NoPicture,
-    Serialize,
-    Io(std::io::Error),
-    Parse(ParseIntError),
 }
 
 impl From<std::io::Error> for PictureError {
