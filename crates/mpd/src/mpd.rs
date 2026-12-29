@@ -9,6 +9,7 @@ use crate::picture::{Picture, PictureError};
 use crate::song::{self, Song, SongError, Track};
 use crate::status::{State, Status};
 use crate::stream::Stream;
+use crate::tag::Tag;
 
 pub const ACK: &str = "ACK";
 pub const OK: &str = "OK";
@@ -282,13 +283,16 @@ impl<'a> Mpd<'a> {
         status.ok_or(std::io::Error::other("couldn't get status"))
     }
 
-    pub async fn find(&mut self, value: &str) -> std::io::Result<()> {
+    pub async fn find(&mut self, value: &str, filter: Option<Filter<'_>>) -> std::io::Result<()> {
         static COMMAND: &str = "find";
 
-        let filter = Filter {
-            option: FilterOption::File,
-            operator: Operator::Equal,
-            value,
+        let filter = match filter {
+            Some(filter) => filter,
+            None => Filter {
+                option: FilterOption::Tag(Tag::Title),
+                operator: Operator::Contains,
+                value,
+            },
         };
 
         let command = &format!("{COMMAND} {}", filter.string());

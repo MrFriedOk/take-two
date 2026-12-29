@@ -142,7 +142,7 @@ async fn main() -> std::io::Result<()> {
             formatted
         }
         Command::Find { value } => {
-            let result = mpd.find(&value).await?;
+            let result = mpd.find(&value, None).await?;
 
             String::from("")
         }

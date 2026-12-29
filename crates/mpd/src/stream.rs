@@ -87,8 +87,8 @@ impl Stream {
     }
 
     async fn try_command(&mut self, command: &str) -> Result<Vec<(String, String)>, Error<'_>> {
-        println!("{command}");
-        self.write_all(command).await?;
+        println!("{}", command.trim_end());
+        self.write_all(command.trim_end()).await?;
 
         let mut lines = Vec::new();
         loop {

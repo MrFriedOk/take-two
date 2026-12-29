@@ -1,3 +1,5 @@
+use crate::tag::Tag;
+
 pub struct Filter<'a> {
     pub option: FilterOption,
     pub operator: Operator,
@@ -5,7 +7,7 @@ pub struct Filter<'a> {
 }
 
 pub enum FilterOption {
-    Tag,
+    Tag(Tag),
     File,
     Base,
 }
@@ -27,7 +29,11 @@ impl<'a> Filter<'a> {
         };
 
         let option = match self.option {
-            FilterOption::Tag => "TAG",
+            FilterOption::Tag(ref tag) => match tag {
+                Tag::Artist => "artist",
+                Tag::Title => "title",
+                _ => "lazy",
+            },
             FilterOption::File => "file",
             FilterOption::Base => "base",
         };
