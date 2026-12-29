@@ -30,6 +30,10 @@ enum Command {
         uri: Option<String>,
     },
     Playlist,
+    Add {
+        uri: Option<String>,
+        position: Option<u64>,
+    },
 }
 
 //const BAD: &str = "bad input!";
@@ -108,6 +112,7 @@ async fn main() -> std::io::Result<()> {
             let playlist = mpd.playlist().await?;
             playlist.json()?
         }
+        Command::Add { uri, position } => mpd.add(uri, position),
     };
 
     writeln!(stdout, "{out}");

@@ -82,6 +82,12 @@ impl From<ParseIntError> for PictureError {
     }
 }
 
+impl From<std::io::Error> for Error {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
+}
+
 #[derive(Serialize, Debug)]
 pub enum MimeType {
     Image(Image),
@@ -103,6 +109,11 @@ pub enum Application {
 pub enum Image {
     Png,
     Jpeg,
+}
+
+pub enum Error {
+    NoPlaying,
+    Io(std::io::Error),
 }
 
 pub struct Mpd<'a> {
@@ -387,17 +398,18 @@ impl<'a> Mpd<'a> {
         Ok(())
     }
 
-    pub async fn toggle(&mut self) -> Result<String, String> {
+    pub async fn toggle(&mut self) -> Result<(), Error> {
         static COMMAND: &str = "pause";
 
         if self.status().await.expect("couldn't get state").state == State::Stop {
-            return Err(String::from("nothing playing"));
-        }
+            return Err(Error::NoPlaying);
+        };
 
-        match self.stream.command(COMMAND, &self.addr).await {
-            Ok(_) => Ok(String::from("")),
-            Err(_) => Err(String::from("couldn't toggle")),
-        }
+        self.stream
+            .command(COMMAND, &self.addr)
+            .await
+            .map(|_| ())
+            .map_err(|error| Error::from(error))
     }
 
     pub async fn listall(&mut self) -> std::io::Result<Vec<Track>> {
