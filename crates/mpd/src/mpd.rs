@@ -285,6 +285,7 @@ impl<'a> Mpd<'a> {
 
     pub async fn find(&mut self, value: &str, filter: Option<Filter<'_>>) -> std::io::Result<()> {
         static COMMAND: &str = "find";
+        static SEPRATOR: &str = "duration";
 
         let filter = match filter {
             Some(filter) => filter,
@@ -297,7 +298,12 @@ impl<'a> Mpd<'a> {
 
         let command = &format!("{COMMAND} {}", filter.string());
 
-        let lines = self.stream.command(command, &self.addr).await?;
+        let lines = self
+            .stream
+            .command_seperated(command, &self.addr, SEPRATOR)
+            .await?;
+
+        println!("{lines:?}");
 
         Ok(())
     }
