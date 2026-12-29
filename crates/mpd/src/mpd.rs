@@ -41,13 +41,13 @@ pub struct Filter<'a> {
     pub value: &'a str,
 }
 
-enum FilterOption {
+pub enum FilterOption {
     Tag,
     File,
     Base,
 }
 
-enum Operator {
+pub enum Operator {
     Contains,
     StartsWith,
     Equal,
@@ -298,6 +298,20 @@ impl<'a> Mpd<'a> {
         let status = Status::from_pairs(&lines);
 
         status.ok_or(std::io::Error::other("couldn't get status"))
+    }
+
+    pub async fn find(&mut self, value: &str) -> std::io::Result<()> {
+        static COMMAND: &str = "find";
+
+        let filter = Filter {
+            option,
+            operator,
+            value,
+        };
+
+        let lines = self.stream.command(, addr)
+
+        Ok(())
     }
 
     pub async fn getvol(&mut self) -> Result<u8, String> {

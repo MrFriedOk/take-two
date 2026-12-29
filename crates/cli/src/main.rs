@@ -38,6 +38,9 @@ enum Command {
         uri: String,
     },
     Listall,
+    Find {
+        value: String,
+    },
 }
 
 //const BAD: &str = "bad input!";
@@ -138,9 +141,7 @@ async fn main() -> std::io::Result<()> {
                 .join(" ");
             formatted
         }
-        Command::Find {
-    String::from("")
-}
+        Command::Find { value } => String::from(""),
     };
 
     writeln!(stdout, "{out}");
