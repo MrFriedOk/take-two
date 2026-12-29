@@ -2,8 +2,8 @@ use std::{error::Error, io::BufRead};
 
 use clap::{Arg, Parser, Subcommand};
 
-use mpd::mpd::Mpd;
 use mpd::stream::Stream;
+use mpd::{mpd::Mpd, picture::PictureError};
 use std::io::{Write, stdin};
 use tokio::io::AsyncWriteExt;
 
@@ -37,6 +37,7 @@ enum Command {
     Picture {
         uri: String,
     },
+    Listall,
 }
 
 //const BAD: &str = "bad input!";
@@ -124,9 +125,18 @@ async fn main() -> std::io::Result<()> {
             let lines = mpd
                 .picture(&uri, None)
                 .await
-                .map_err(|error| error.into())?;
+                .map_err(|error| std::io::Error::other("couldn't get picture"))?;
             let pretty = &*format!("{}", lines.json()?);
             String::from(pretty)
+        }
+        Command::Listall => {
+            let lines = mpd.listall().await?;
+            let formatted = lines
+                .iter()
+                .map(|track| track.json().expect("serialize"))
+                .collect::<Vec<String>>()
+                .join(" ");
+            formatted
         }
     };
 
