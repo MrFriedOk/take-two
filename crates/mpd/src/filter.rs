@@ -30,6 +30,7 @@ impl<'a> Filter<'a> {
 
         let option = match self.option {
             FilterOption::Tag(ref tag) => match tag {
+                Tag::Any => "any",
                 Tag::Artist => "artist",
                 Tag::Title => "title",
                 _ => "lazy",

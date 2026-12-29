@@ -1,4 +1,5 @@
 pub enum Tag {
+    Any,
     Artist,
     Album,
     Title,

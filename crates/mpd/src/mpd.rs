@@ -289,14 +289,15 @@ impl<'a> Mpd<'a> {
         let filter = match filter {
             Some(filter) => filter,
             None => Filter {
-                option: FilterOption::Tag(Tag::Title),
+                option: FilterOption::Tag(Tag::Any),
                 operator: Operator::Contains,
                 value,
             },
         };
 
-        let command = &format!("{COMMAND} artist 'hi'");
+        let command = &format!("{COMMAND} {}", filter.string());
 
+        println!("command: {command}");
         let lines = self.stream.command(command, &self.addr).await?;
 
         println!("{lines:?}");
