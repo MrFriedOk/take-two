@@ -4,6 +4,7 @@ use std::num::ParseIntError;
 use serde::Serialize;
 use serde_json::{json, to_string};
 
+use crate::filter::{Filter, FilterOption, Operator};
 use crate::picture::{Picture, PictureError};
 use crate::song::{self, Song, SongError, Track};
 use crate::status::{State, Status};
@@ -35,24 +36,7 @@ impl Display for Event {
     }
 }
 
-pub struct Filter<'a> {
-    pub option: FilterOption,
-    pub operator: Operator,
-    pub value: &'a str,
-}
 
-pub enum FilterOption {
-    Tag,
-    File,
-    Base,
-}
-
-pub enum Operator {
-    Contains,
-    StartsWith,
-    Equal,
-    Not,
-}
 
 pub enum Command<'a> {
     Status,
@@ -304,8 +288,8 @@ impl<'a> Mpd<'a> {
         static COMMAND: &str = "find";
 
         let filter = Filter {
-            option,
-            operator,
+            option: FilterOption::File,
+            operator: Operator::Contains,
             value,
         };
 

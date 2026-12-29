@@ -1,3 +1,4 @@
+pub mod filter;
 pub mod idle;
 pub mod mpd;
 pub mod picture;

@@ -141,7 +141,11 @@ async fn main() -> std::io::Result<()> {
                 .join(" ");
             formatted
         }
-        Command::Find { value } => String::from(""),
+        Command::Find { value } => {
+            let result = mpd.find(&value).await?;
+
+            String::from("")
+        }
     };
 
     writeln!(stdout, "{out}");
