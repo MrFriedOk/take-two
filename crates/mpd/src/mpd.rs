@@ -29,7 +29,7 @@ impl Display for Event {
                 IdleEvent::Playlist => write(None),
             },
             Event::Image(picture) => write(Some(picture.size.to_string())),
-            Event::Add => write(None),
+            Event::Add(id) => write(Some(id.to_string())),
         }
     }
 }
@@ -45,7 +45,7 @@ pub enum Event {
     Status(Status),
     Idle(IdleEvent),
     Image(Picture),
-    Add,
+    Add(u64),
 }
 
 pub enum IdleEvent {
@@ -265,7 +265,7 @@ impl<'a> Mpd<'a> {
         }
     }
 
-    pub async fn add(&mut self, uri: &str, position: Option<u64>) -> std::io::Result<()> {
+    pub async fn add(&mut self, uri: &str, position: Option<u64>) -> std::io::Result<u64> {
         static COMMAND: &str = "add";
         let position = position.unwrap_or_default();
 
@@ -277,7 +277,14 @@ impl<'a> Mpd<'a> {
 
         println!("{lines:?}");
 
-        Ok(())
+        if let Some(id) = lines.first() {
+            Ok(id
+                .1
+                .parse::<u64>()
+                .map_err(|error| std::io::Error::other(error))?)
+        } else {
+            Err(std::io::Error::other("how did this even happen?"))
+        }
     }
 
     pub async fn song(&mut self, arg: &str) -> Result<Song, SongError> {

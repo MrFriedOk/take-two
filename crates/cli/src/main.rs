@@ -31,7 +31,7 @@ enum Command {
     },
     Playlist,
     Add {
-        uri: Option<String>,
+        uri: String,
         position: Option<u64>,
     },
 }
