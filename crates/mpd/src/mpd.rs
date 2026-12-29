@@ -64,18 +64,6 @@ pub enum VolError {
     NoPlaying,
 }
 
-impl From<std::io::Error> for PictureError {
-    fn from(error: std::io::Error) -> Self {
-        Self::Io(error)
-    }
-}
-
-impl From<ParseIntError> for PictureError {
-    fn from(error: ParseIntError) -> Self {
-        Self::Parse(error)
-    }
-}
-
 impl From<std::io::Error> for Error {
     fn from(error: std::io::Error) -> Self {
         Self::Io(error)

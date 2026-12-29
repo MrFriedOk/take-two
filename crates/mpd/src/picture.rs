@@ -43,6 +43,18 @@ pub enum PictureError {
     Parse(ParseIntError),
 }
 
+impl From<std::io::Error> for PictureError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
+}
+
+impl From<ParseIntError> for PictureError {
+    fn from(error: ParseIntError) -> Self {
+        Self::Parse(error)
+    }
+}
+
 impl Picture {
     pub fn new() -> Self {
         let size = 0;
