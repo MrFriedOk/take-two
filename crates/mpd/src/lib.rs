@@ -5,3 +5,4 @@ pub mod picture;
 pub mod song;
 pub mod status;
 pub mod stream;
+pub mod tag;

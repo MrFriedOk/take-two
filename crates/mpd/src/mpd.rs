@@ -287,7 +287,7 @@ impl<'a> Mpd<'a> {
 
         let filter = Filter {
             option: FilterOption::File,
-            operator: Operator::Contains,
+            operator: Operator::Equal,
             value,
         };
 

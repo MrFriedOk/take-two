@@ -87,6 +87,7 @@ impl Stream {
     }
 
     async fn try_command(&mut self, command: &str) -> Result<Vec<(String, String)>, Error<'_>> {
+        println!("{command}");
         self.write_all(command).await?;
 
         let mut lines = Vec::new();
@@ -96,8 +97,6 @@ impl Stream {
             if line.is_empty() {
                 return Err(Error::Timeout);
             }
-
-            println!("{line}");
 
             if line.starts_with(ACK) {
                 //let line: &str = AsRef::as_ref(&line);
