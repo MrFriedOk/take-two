@@ -76,6 +76,10 @@ impl Stream {
                     let lines = self.try_command(command).await.unwrap();
                     Ok(lines)
                 }
+                Error::Ack(str) => {
+                    eprintln!("{str}");
+                    Err(std::io::Error::other("unkown"))
+                }
                 _ => Err(std::io::Error::other("unkown")),
             },
             Ok(lines) => Ok(lines),
@@ -89,14 +93,13 @@ impl Stream {
         loop {
             let line = self.read_line().await?;
 
-            println!("{line}");
-
             if line.is_empty() {
                 return Err(Error::Timeout);
             }
 
             if line.starts_with(ACK) {
-                return Err(Error::Ack(ACK));
+                let message = format!("{ACK}: {line}");
+                return Err(Error::Ack(&*message));
             }
 
             if line == OK {
