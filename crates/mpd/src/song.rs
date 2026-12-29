@@ -3,7 +3,7 @@ use std::{path::{Path, PathBuf}, sync::mpsc::{Receiver, Sender}};
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
-use crate::mpd::{Command, Event, Mpd, Picture};
+use crate::{mpd::{Command, Event, Mpd}, picture::Picture};
 
 #[derive(Serialize,Debug)]
 #[serde(rename_all = "PascalCase")]

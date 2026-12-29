@@ -121,8 +121,12 @@ async fn main() -> std::io::Result<()> {
             String::from(str)
         }
         Command::Picture { uri } => {
-            let lines = mpd.picture(&uri, None).await?;
-            String::from("{lines:?}")
+            let lines = mpd
+                .picture(&uri, None)
+                .await
+                .map_err(|error| error.into())?;
+            let pretty = &*format!("{}", lines.json()?);
+            String::from(pretty)
         }
     };
 

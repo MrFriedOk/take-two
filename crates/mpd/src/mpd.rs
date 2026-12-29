@@ -1,11 +1,8 @@
-use core::error;
-use std::borrow::Cow;
 use std::fmt::{Display, Formatter};
 use std::num::ParseIntError;
-use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use serde_json::{json, to_string, to_string_pretty};
+use serde_json::{json, to_string};
 
 use crate::picture::{Picture, PictureError};
 use crate::song::{self, Song, SongError, Track};
