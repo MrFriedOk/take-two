@@ -39,7 +39,7 @@ enum Command {
 //const BAD: &str = "bad input!";
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn Error>> {
+async fn main() -> std::io::Result<()> {
     static PORT: &str = "6600";
     static IP: &str = "127.0.0.1";
     let addr: &str = &format!("{}:{}", IP, PORT);
@@ -77,7 +77,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         Command::Toggle => {
             mpd.toggle()
                 .await
-                .map_err(|string| std::io::Error::other(string))?;
+                .map_err(|string| std::io::Error::other("couldn't toggle song"))?;
             String::from("")
         }
         Command::Status => {
@@ -120,5 +120,5 @@ async fn main() -> Result<(), Box<dyn Error>> {
     };
 
     writeln!(stdout, "{out}");
-    Ok(()?)
+    Ok(())
 }
