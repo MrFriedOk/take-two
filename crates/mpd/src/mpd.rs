@@ -295,7 +295,7 @@ impl<'a> Mpd<'a> {
             },
         };
 
-        let command = &format!("{COMMAND} {}", filter.string());
+        let command = &format!("{COMMAND} artist 'hi'");
 
         let lines = self.stream.command(command, &self.addr).await?;
 
