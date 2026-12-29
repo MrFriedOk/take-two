@@ -34,6 +34,9 @@ enum Command {
         uri: String,
         position: Option<u64>,
     },
+    Picture {
+        uri: String,
+    },
 }
 
 //const BAD: &str = "bad input!";
@@ -116,6 +119,10 @@ async fn main() -> std::io::Result<()> {
             let id = mpd.add(uri.as_str(), position).await?;
             let str = &*format!("{}", id.to_string());
             String::from(str)
+        }
+        Command::Picture { uri } => {
+            let lines = mpd.picture(&uri, None).await?;
+            String::from("{lines:?}")
         }
     };
 
