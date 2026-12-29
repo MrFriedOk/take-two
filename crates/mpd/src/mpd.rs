@@ -35,25 +35,33 @@ impl Display for Event {
     }
 }
 
-pub struct Filter {}
-
-enum Operator {
-    Contains = "=~",
-    StartsWith = "starts-with",
-    Equal = "==",
-    Not = "!=",
-    ModifiedSince = "modified-since",
-    AddedSince = "added-since",
+pub struct Filter<'a> {
+    pub option: FilterOption,
+    pub operator: Operator,
+    pub value: &'a str,
 }
 
-pub enum Command {
+enum FilterOption {
+    Tag,
+    File,
+    Base,
+}
+
+enum Operator {
+    Contains,
+    StartsWith,
+    Equal,
+    Not,
+}
+
+pub enum Command<'a> {
     Status,
     Play(Option<usize>),
     Image(Box<str>),
     Add(Box<str>, Option<u64>),
     Seek(f64, bool),
     Find {
-        sort: Filter,
+        filter: Filter<'a>,
         sort: Option<char>,
         window: (u64, u64),
     },
