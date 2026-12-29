@@ -35,6 +35,17 @@ impl Display for Event {
     }
 }
 
+pub struct Filter {}
+
+enum Operator {
+    Contains = "=~",
+    StartsWith = "starts-with",
+    Equal = "==",
+    Not = "!=",
+    ModifiedSince = "modified-since",
+    AddedSince = "added-since",
+}
+
 pub enum Command {
     Status,
     Play(Option<usize>),
@@ -42,7 +53,7 @@ pub enum Command {
     Add(Box<str>, Option<u64>),
     Seek(f64, bool),
     Find {
-        filter: Filter,
+        sort: Filter,
         sort: Option<char>,
         window: (u64, u64),
     },
