@@ -288,12 +288,21 @@ impl<'a> Mpd<'a> {
         status.ok_or(std::io::Error::other("couldn't get status"))
     }
 
-    pub async fn find(
+    pub async fn search_add(
+        &mut self,
+        name: Option<&str>,
+        filter: Filter,
+        position: Option<u64>,
+        create_playlist: bool,
+    ) -> std::io::Result<()> {
+    }
+
+    pub async fn search(
         &mut self,
         value: &str,
         filter: Option<Filter<'_>>,
     ) -> std::io::Result<Vec<Song>> {
-        static COMMAND: &str = "find";
+        static COMMAND: &str = "search";
         static SEPRATOR: &str = "duration";
 
         let filter = match filter {

@@ -12,7 +12,7 @@ use serde_json::{json, to_string};
 #[derive(Serialize)]
 pub struct Config {
     path: PathBuf,
-    music_directory: Box<Path>,
+    pub music_directory: Box<Path>,
 }
 
 pub enum Error {
