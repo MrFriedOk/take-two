@@ -6,12 +6,12 @@ use std::{
 
 use directories::BaseDirs;
 
-pub struct Config<'a> {
+pub struct Config {
     path: PathBuf,
     music_directory: Box<Path>,
 }
 
-impl<'a> Config<'a> {
+impl Config {
     pub fn new() -> std::io::Result<Self> {
         static MPD: &str = "mpd/mpd.conf";
         let base = BaseDirs::new().expect("genuinely don't know what to say");
@@ -19,7 +19,11 @@ impl<'a> Config<'a> {
 
         let contents = read_to_string(&path)?;
 
-        println!("{contents} @ {path:?}");
+        println! {"before: {contents}"};
+
+        let separated_lines = contents.split("\n").collect::<Vec<&str>>();
+
+        println!("{separated_lines:?} @ {path:?}");
 
         let music_directory = path.clone().into_boxed_path();
         Ok(Self {

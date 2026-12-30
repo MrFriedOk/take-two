@@ -166,7 +166,7 @@ async fn main() -> std::io::Result<()> {
                 ConfigKind::Playlist => mpd::mpd::ConfigKind::Playlist,
                 ConfigKind::Pcre => mpd::mpd::ConfigKind::Pcre,
             };
-            let lines = mpd.config(config).await?;
+            let lines = mpd.show_config(config).await?;
 
             String::from("")
         }

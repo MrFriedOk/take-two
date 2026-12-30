@@ -332,23 +332,23 @@ impl<'a> Mpd<'a> {
         Ok(destination)
     }
 
-    pub async fn config<'b>(&'b mut self, config: ConfigKind) -> std::io::Result<&'a Config> {
-        'a: {
-            //idk why i didn't delete this
-            static COMMAND: &str = "config";
+    pub async fn show_config(&mut self, config: ConfigKind) -> std::io::Result<Config> {
+        //'a: {
+        //idk why i didn't delete this
+        //    static COMMAND: &str = "config";
 
-            let attribute = match config {
-                ConfigKind::Music => "music_directory",
-                ConfigKind::Playlist => "playlist_directory",
-                ConfigKind::Pcre => "pcre",
-            };
+        //    let attribute = match config {
+        //        ConfigKind::Music => "music_directory",
+        //        ConfigKind::Playlist => "playlist_directory",
+        //        ConfigKind::Pcre => "pcre",
+        //    };
 
-            let command = format!("{COMMAND}");
+        //    let command = format!("{COMMAND}");
 
-            let lines = self.stream.command(&command, &self.addr).await?;
-        }
+        //    let lines = self.stream.command(&command, &self.addr).await?;
+        //}
 
-        let config = &Config::new()?;
+        let config = Config::new()?;
 
         Ok(config)
     }
