@@ -316,6 +316,7 @@ impl<'a> Mpd<'a> {
         case_sensitive: bool,
         add: bool,
         addpl: bool,
+        name: Option<&str>,
     ) -> Result<Option<Vec<Song>>, Error> {
         static SEPRATOR: &str = "duration";
 
@@ -329,11 +330,22 @@ impl<'a> Mpd<'a> {
             return Err(Error::BadInput);
         };
 
+        if addpl && name.is_none() {
+            return Err(Error::BadInput);
+        }
+
         let command = if case_sensitive { "find" } else { "search" };
 
         let add = if add { "add" } else { "" };
 
         let pl = if addpl { "pl" } else { "" };
+
+        let window = match window {
+            None => "",
+            Some(window) => &format!("{}:{}", window.start, window.end),
+        };
+
+        println!("{window}");
 
         let command = format!("{command}{add}{pl}");
 

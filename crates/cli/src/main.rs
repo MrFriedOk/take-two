@@ -2,6 +2,7 @@ use std::{error::Error, io::BufRead};
 
 use clap::{Arg, Parser, Subcommand, ValueEnum};
 
+use mpd::mpd::Window;
 use mpd::stream::Stream;
 use mpd::{mpd::Mpd, picture::PictureError};
 use std::io::{self, Write, stdin};
@@ -151,8 +152,9 @@ async fn main() -> std::io::Result<()> {
             formatted
         }
         Command::Search { value } => {
+            let window = Window::new(0, 981).map_err(|_| std::io::Error::other("too lazy"))?;
             let result = mpd
-                .search(&value, None, None, false, true, true)
+                .search(&value, None, None, None, false, true, false, Some("touhou"))
                 .await
                 .map_err(|_| std::io::Error::other("too lazy"))?;
 
