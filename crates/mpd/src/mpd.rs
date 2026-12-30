@@ -4,6 +4,7 @@ use std::num::ParseIntError;
 use serde::Serialize;
 use serde_json::{json, to_string};
 
+use crate::config::Config;
 use crate::filter::{Filter, FilterOption, Operator};
 use crate::picture::{Picture, PictureError};
 use crate::song::{self, Song, SongError, Track};
@@ -331,7 +332,7 @@ impl<'a> Mpd<'a> {
         Ok(destination)
     }
 
-    pub async fn config(&mut self, config: ConfigKind) -> std::io::Result<&Config> {
+    pub async fn config<'b>(&'b mut self, config: ConfigKind) -> std::io::Result<&'a Config> {
         'a: {
             //idk why i didn't delete this
             static COMMAND: &str = "config";
@@ -347,7 +348,9 @@ impl<'a> Mpd<'a> {
             let lines = self.stream.command(&command, &self.addr).await?;
         }
 
-        Ok(())
+        let config = &Config::new()?;
+
+        Ok(config)
     }
 
     pub async fn getvol(&mut self) -> Result<u8, String> {

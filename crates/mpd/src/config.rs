@@ -6,12 +6,12 @@ use std::{
 
 use directories::BaseDirs;
 
-pub struct Config {
+pub struct Config<'a> {
     path: PathBuf,
     music_directory: Box<Path>,
 }
 
-impl Config {
+impl<'a> Config<'a> {
     pub fn new() -> std::io::Result<Self> {
         static MPD: &str = "mpd/mpd.conf";
         let base = BaseDirs::new().expect("genuinely don't know what to say");
