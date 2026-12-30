@@ -31,7 +31,7 @@ impl Display for Event {
             },
             Event::Image(picture) => write(Some(picture.size.to_string())),
             Event::Add(id) => write(Some(id.to_string())),
-            Event::Find(result) => {
+            Event::Search(result) => {
                 write(Some(result.json().map_err(|_| std::fmt::Error::default())?))
             }
         }
@@ -44,7 +44,7 @@ pub enum Command<'a> {
     Image(Box<str>),
     Add(Box<str>, Option<u64>),
     Seek(f64, bool),
-    Find {
+    Search {
         filter: Filter<'a>,
         sort: Option<char>,
         window: (u64, u64),
@@ -56,7 +56,7 @@ pub enum Event {
     Idle(IdleEvent),
     Image(Picture),
     Add(u64),
-    Find(Track),
+    Search(Track),
 }
 
 pub enum IdleEvent {
@@ -300,6 +300,8 @@ impl<'a> Mpd<'a> {
     ) -> Result<Option<Vec<Song>>, Error> {
         static SEPRATOR: &str = "duration";
 
+        let position = position.unwrap_or_default();
+
         if addpl && !add {
             return Err(Error::BadInput);
         };
@@ -312,6 +314,12 @@ impl<'a> Mpd<'a> {
 
         let add = if add { "add" } else { "" };
 
+        let pl = if addpl { "pl" } else { "" };
+
+        let command = format!("{command}{add}{pl}");
+
+        println!("{command}");
+
         let filter = match filter {
             Some(filter) => filter,
             None => Filter {
@@ -321,18 +329,7 @@ impl<'a> Mpd<'a> {
             },
         };
 
-        let command = &format!("{COMMAND} {}", filter.string());
-
-        let lines = self
-            .stream
-            .command_seperated(command, &self.addr, SEPRATOR)
-            .await?;
-
-        let mut destination: Vec<Song> = Vec::new();
-
-        build_songs(lines, &mut destination);
-
-        Ok(destination)
+        Ok(None)
     }
 
     pub async fn show_config(

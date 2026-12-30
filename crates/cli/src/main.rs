@@ -44,7 +44,7 @@ enum Command {
         uri: String,
     },
     Listall,
-    Find {
+    Search {
         value: String,
     },
     Config {
@@ -150,15 +150,19 @@ async fn main() -> std::io::Result<()> {
                 .join(" ");
             formatted
         }
-        Command::Find { value } => {
-            let result = mpd.find(&value, None).await?;
+        Command::Search { value } => {
+            let result = mpd
+                .search(&value, None, None, false, true, true)
+                .await
+                .map_err(|_| std::io::Error::other("too lazy"))?;
 
-            let pretty = result
-                .iter()
-                .map(|song| song.json().expect("serialize"))
-                .collect::<Vec<String>>();
+            //let pretty = result
+            //    .iter()
+            //    .map(|song| song.json().expect("serialize"))
+            //    .collect::<Vec<String>>();
 
-            pretty.join(" ")
+            //pretty.join(" ")
+            String::from("")
         }
         Command::Config { config } => {
             let config = match config {
