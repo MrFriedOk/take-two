@@ -43,16 +43,12 @@ impl From<std::io::Error> for SongError {
 }
 
 impl Song {
-    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Result<Self, SongError> {
-        if pairs.is_empty() {
-            return Err(SongError::Empty)
-        };
-    
+    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
         let get = |key_ref: &str| -> Result<String, SongError> {pairs.iter().find(|(key, _)| key == key_ref).ok_or(SongError::NoPlaying).map(|ok| ok.1.clone())};
 
         let first = pairs.first().expect("should be lines here"); //redundant
         //*looking*, but it's FIIIIIIIIIIIINEEE
-        let path_buf = PathBuf::from(get("RealUri")?);
+        let path_buf = get("RealUri").ok().map(|string |PathBuf::from(string));
         let last_modified = get("Last-Modified").map(|string| string.into_boxed_str()).ok();
         let added = get("Added").map(|string|string.into_boxed_str()).ok();
         let format = get("Format").map(|string| string.into_boxed_str()).ok();
@@ -60,15 +56,14 @@ impl Song {
         let album_artist = get("AlbumArtist").map(|string| string.into_boxed_str()).ok();
         let title = get("Title").map(|string| string.into_boxed_str()).ok();
         let album = get("Album").map(|string| string.into_boxed_str()).ok();
-        let track = get("Track")?.parse().ok();
+        let track = get("Track").ok().map(|string| string.parse().unwrap());
         let date = get("Date").map(|string| string.into_boxed_str()).ok();
         let genre = get("Genre").map(|string| string.into_boxed_str()).ok();
         let disc = get("Disc")?.parse().ok();
-        let time = get("Disc")?.parse().ok();
-        let duration = get("Disc")?.parse().ok();
+        let time = get("Time")?.parse().ok();
+        let duration = get("Duration")?.parse().ok();
         let pos = get("Pos")?.parse().ok();
         let id = get("Id")?.parse().ok();
-        Ok(
         Self {
             file: Track::first_to_track(first),
             real_uri: Some(path_buf.into_boxed_path()),
@@ -87,7 +82,7 @@ impl Song {
             duration,
             pos,
             id
-        })
+        }
     }
 
     pub fn json(&self) -> serde_json::Result<String> {
