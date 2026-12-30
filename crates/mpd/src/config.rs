@@ -25,6 +25,10 @@ impl Config {
 
         println!("{separated_lines:?} @ {path:?}");
 
+        let paired_lines = separated_lines
+            .iter()
+            .map(|unpaired| unpaired.trim_end().split_once(" "));
+
         let music_directory = path.clone().into_boxed_path();
         Ok(Self {
             path,
