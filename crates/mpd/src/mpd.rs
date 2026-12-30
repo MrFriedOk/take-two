@@ -289,49 +289,28 @@ impl<'a> Mpd<'a> {
         status.ok_or(std::io::Error::other("couldn't get status"))
     }
 
-    pub async fn find(
-        &mut self,
-        value: &str,
-        filter: Option<Filter<'_>>,
-        add: bool,
-        position: Option<u64>,
-    ) -> std::io::Result<Vec<Song>> {
-        static COMMAND: &str = "find";
-        static SEPRATOR: &str = "duration";
-
-        let filter = match filter {
-            Some(filter) => filter,
-            None => Filter {
-                option: FilterOption::Tag(Tag::Any),
-                operator: Operator::Contains,
-                value,
-            },
-        };
-
-        let command = &format!("{COMMAND} {}", filter.string());
-
-        let lines = self
-            .stream
-            .command_seperated(command, &self.addr, SEPRATOR)
-            .await?;
-
-        let mut destination: Vec<Song> = Vec::new();
-
-        build_songs(lines, &mut destination);
-
-        Ok(destination)
-    }
-
     pub async fn search(
         &mut self,
         value: &str,
         filter: Option<Filter<'_>>,
         position: Option<u64>,
+        case_sensitive: bool,
         add: bool,
         addpl: bool,
-    ) -> std::io::Result<Vec<Song>> {
-        static COMMAND: &str = "search";
+    ) -> Result<Option<Vec<Song>>, Error> {
         static SEPRATOR: &str = "duration";
+
+        if addpl && !add {
+            return Err(Error::BadInput);
+        };
+
+        if addpl && case_sensitive {
+            return Err(Error::BadInput);
+        };
+
+        let command = if case_sensitive { "find" } else { "search" };
+
+        let add = if add { "add" } else { "" };
 
         let filter = match filter {
             Some(filter) => filter,
