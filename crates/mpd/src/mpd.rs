@@ -356,11 +356,19 @@ impl<'a> Mpd<'a> {
             },
         };
 
-        if let Some(name) = name {
+        command.push_str(&format!(" {}", filter.string()));
+
+        if let Some(name) = name
+            && addpl
+        {
             command.push_str(&format!(" {name}"));
         }
 
         println!("{command}");
+
+        let lines = self.stream.command(&command, &self.addr).await?;
+
+        println!("{lines:?}");
 
         Ok(None)
     }
