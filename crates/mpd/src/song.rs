@@ -53,16 +53,16 @@ impl Song {
         let first = pairs.first().expect("should be lines here"); //redundant
         //*looking*, but it's FIIIIIIIIIIIINEEE
         let path_buf = PathBuf::from(get("RealUri")?);
-        let last_modified = get("Last-Modified")?.into_boxed_str();
-        let added = get("Added")?.into_boxed_str();
-        let format = get("Format")?.into_boxed_str();
-        let artist = get("Artist")?.into_boxed_str();
-        let album_artist = get("AlbumArtist")?.into_boxed_str();
-        let title = get("Title")?.into_boxed_str();
-        let album = get("Album")?.into_boxed_str();
+        let last_modified = get("Last-Modified").into_boxed_str();
+        let added = get("Added").into_boxed_str();
+        let format = get("Format").into_boxed_str();
+        let artist = get("Artist").into_boxed_str();
+        let album_artist = get("AlbumArtist").into_boxed_str();
+        let title = get("Title").into_boxed_str();
+        let album = get("Album").into_boxed_str();
         let track = get("Track")?.parse().ok();
-        let date = get("Date")?.into_boxed_str();
-        let genre = get("Genre")?.into_boxed_str();
+        let date = get("Date").into_boxed_str();
+        let genre = get("Genre").into_boxed_str();
         let disc = get("Disc")?.parse().ok();
         let time = get("Disc")?.parse().ok();
         let duration = get("Disc")?.parse().ok();
