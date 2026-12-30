@@ -47,6 +47,7 @@ enum Command {
     Listall,
     Search {
         value: String,
+        name: String,
     },
     Config {
         config: ConfigKind,
@@ -151,19 +152,10 @@ async fn main() -> std::io::Result<()> {
                 .join(" ");
             formatted
         }
-        Command::Search { value } => {
+        Command::Search { value, name } => {
             let window = Window::new(0, 981).map_err(|_| std::io::Error::other("too lazy"))?;
             let result = mpd
-                .search(
-                    &value,
-                    None,
-                    None,
-                    None,
-                    false,
-                    false,
-                    false,
-                    Some("touhou"),
-                )
+                .search(&value, None, None, None, false, false, false, Some(&name))
                 .await
                 .map_err(|_| std::io::Error::other("too lazy"))?;
 

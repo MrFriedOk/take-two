@@ -311,7 +311,7 @@ impl<'a> Mpd<'a> {
         &mut self,
         value: &str,
         filter: Option<Filter<'_>>,
-        position: Option<u64>,
+        position: Option<usize>,
         window: Option<Window>,
         case_sensitive: bool,
         add: bool,
@@ -319,8 +319,6 @@ impl<'a> Mpd<'a> {
         name: Option<&str>,
     ) -> Result<Option<Vec<Song>>, Error> {
         static SEPRATOR: &str = "duration";
-
-        let position = position.unwrap_or_default();
 
         if addpl && !add {
             return Err(Error::BadInput);
@@ -342,7 +340,7 @@ impl<'a> Mpd<'a> {
 
         let window = match window {
             None => "",
-            Some(window) => &format!("{}:{}", window.start, window.end),
+            Some(window) => &format!(" {}:{}", window.start, window.end),
         };
 
         let mut command = format!("{command}{add}{pl}");
@@ -364,13 +362,24 @@ impl<'a> Mpd<'a> {
             command.push_str(&format!(" {name}"));
         }
 
+        command.push_str(window);
+
+        if let Some(position) = position {
+            command.push_str(&format!(" {position}"));
+        }
+
         println!("{command}");
 
-        let lines = self.stream.command(&command, &self.addr).await?;
+        let lines = self
+            .stream
+            .command_seperated(&command, &self.addr, SEPRATOR)
+            .await?;
 
-        println!("{lines:?}");
+        let mut destination: Vec<Song> = Vec::new();
 
-        Ok(None)
+        build_songs(lines, &mut destination);
+
+        Ok(Some(destination))
     }
 
     pub async fn show_config(
