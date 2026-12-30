@@ -342,6 +342,8 @@ impl<'a> Mpd<'a> {
 
         let command = format!("{COMMAND} {attribute}");
 
+        println!("{command}");
+
         let lines = self.stream.command(&command, &self.addr).await?;
 
         println!("{lines:?}");

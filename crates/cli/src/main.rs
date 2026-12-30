@@ -1,6 +1,6 @@
 use std::{error::Error, io::BufRead};
 
-use clap::{Arg, Parser, Subcommand};
+use clap::{Arg, Parser, Subcommand, ValueEnum};
 
 use mpd::stream::Stream;
 use mpd::{mpd::Mpd, picture::PictureError};
@@ -12,7 +12,7 @@ struct Cli {
     command: Command,
 }
 
-#[derive(Subcommand)]
+#[derive(Clone, ValueEnum)]
 enum ConfigKind {
     Music,
     Playlist,

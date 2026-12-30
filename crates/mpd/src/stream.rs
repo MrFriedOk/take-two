@@ -93,6 +93,8 @@ impl Stream {
         loop {
             let line = self.read_line().await?;
 
+            println!("{line}");
+
             if line.is_empty() {
                 return Err(Error::Timeout);
             }
@@ -100,7 +102,9 @@ impl Stream {
             if line.starts_with(ACK) {
                 //let line: &str = AsRef::as_ref(&line);
                 //let message = format!("{ACK}: {}", line).as_ref();
-                return Err(Error::Ack("HOIUHGEUWGHEWIUGH"));
+                return Err(Error::Ack(
+                    "sorry, rust woudln't let me use a cool error message",
+                ));
             }
 
             if line == OK {
