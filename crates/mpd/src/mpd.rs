@@ -332,7 +332,7 @@ impl<'a> Mpd<'a> {
 
         if addpl && name.is_none() {
             return Err(Error::BadInput);
-        }
+        };
 
         let command = if case_sensitive { "find" } else { "search" };
 
@@ -345,11 +345,7 @@ impl<'a> Mpd<'a> {
             Some(window) => &format!("{}:{}", window.start, window.end),
         };
 
-        println!("{window}");
-
-        let command = format!("{command}{add}{pl}");
-
-        println!("{command}");
+        let mut command = format!("{command}{add}{pl}");
 
         let filter = match filter {
             Some(filter) => filter,
@@ -359,6 +355,12 @@ impl<'a> Mpd<'a> {
                 value,
             },
         };
+
+        if let Some(name) = name {
+            command.push_str(&format!(" {name}"));
+        }
+
+        println!("{command}");
 
         Ok(None)
     }
