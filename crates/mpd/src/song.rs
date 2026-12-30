@@ -1,5 +1,6 @@
 use std::{num::ParseIntError, path::{Path, PathBuf}, sync::mpsc::{Receiver, Sender}};
 
+use directories::BaseDirs;
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
@@ -44,6 +45,8 @@ impl From<std::io::Error> for SongError {
 
 impl Song {
     pub fn build_real_uri(&mut self) -> std::io::Result<()> {
+        //let base = BaseDirs::new().expect("you don't have a normal filesystem or something idk");
+        
         let split = self.file.file.split("/").collect::<Vec<&str>>();
 
         println!("{split:?}");

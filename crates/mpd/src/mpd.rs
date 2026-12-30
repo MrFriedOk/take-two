@@ -89,6 +89,12 @@ pub struct Mpd<'a> {
     addr: &'a str,
 }
 
+pub enum ConfigKind {
+    Music,
+    Playlist,
+    Pcre,
+}
+
 pub struct Volume(u8);
 
 #[derive(Serialize)]
@@ -323,6 +329,24 @@ impl<'a> Mpd<'a> {
         }
 
         Ok(destination)
+    }
+
+    pub async fn config(&mut self, config: ConfigKind) -> std::io::Result<()> {
+        static COMMAND: &str = "config";
+
+        let attribute = match config {
+            ConfigKind::Music => "music_directory",
+            ConfigKind::Playlist => "playlist_directory",
+            ConfigKind::Pcre => "pcre",
+        };
+
+        let command = format!("{COMMAND} {attribute}");
+
+        let lines = self.stream.command(&command, &self.addr).await?;
+
+        println!("{lines:?}");
+
+        Ok(())
     }
 
     pub async fn getvol(&mut self) -> Result<u8, String> {
