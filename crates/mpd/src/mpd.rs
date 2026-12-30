@@ -113,19 +113,10 @@ impl Playlist {
         let mut songs = Vec::new();
         let results = list
             .iter()
-            .map(|pairs| -> Result<Song, SongError> { Song::from_pairs(pairs) })
-            .collect::<Vec<Result<Song, SongError>>>();
+            .map(|pairs| Song::from_pairs(pairs))
+            .collect::<Vec<Vec<Song>>>();
 
-        for result in results {
-            match result {
-                Err(song_error) => match song_error {
-                    SongError::Empty => continue,
-                    SongError::NoPlaying => return Err(PlaylistError::NoPlaying),
-                    SongError::Io(error) => continue,
-                },
-                Ok(song) => songs.push(song),
-            }
-        }
+        songs.push(results);
 
         Ok(Self { songs })
     }

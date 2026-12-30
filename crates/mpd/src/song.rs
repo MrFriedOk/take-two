@@ -43,30 +43,33 @@ impl From<std::io::Error> for SongError {
 }
 
 impl Song {
-    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Self {
-        let get = |key_ref: &str| -> Result<String, SongError> {pairs.iter().find(|(key, _)| key == key_ref).ok_or(SongError::NoPlaying).map(|ok| ok.1.clone())};
+    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Result<Self,SongError> {
+        let get = |key_ref: &str| -> Option<String> {pairs.iter().find(|(key, _)| key == key_ref).map(|ok| ok.1.clone())};
 
         let first = pairs.first().expect("should be lines here"); //redundant
         //*looking*, but it's FIIIIIIIIIIIINEEE
-        let path_buf = get("RealUri").ok().map(|string |PathBuf::from(string));
-        let last_modified = get("Last-Modified").map(|string| string.into_boxed_str()).ok();
-        let added = get("Added").map(|string|string.into_boxed_str()).ok();
-        let format = get("Format").map(|string| string.into_boxed_str()).ok();
-        let artist = get("Artist").map(|string| string.into_boxed_str()).ok();
-        let album_artist = get("AlbumArtist").map(|string| string.into_boxed_str()).ok();
-        let title = get("Title").map(|string| string.into_boxed_str()).ok();
-        let album = get("Album").map(|string| string.into_boxed_str()).ok();
-        let track = get("Track").ok().map(|string| string.parse().unwrap());
-        let date = get("Date").map(|string| string.into_boxed_str()).ok();
-        let genre = get("Genre").map(|string| string.into_boxed_str()).ok();
-        let disc = get("Disc")?.parse().ok();
-        let time = get("Time")?.parse().ok();
-        let duration = get("Duration")?.parse().ok();
-        let pos = get("Pos")?.parse().ok();
-        let id = get("Id")?.parse().ok();
+        let path_buf = get("RealUri").map(|string |PathBuf::from(string));
+        let real_uri= path_buf.map(|path_buf| path_buf.into_boxed_path());
+        let last_modified = get("Last-Modified").map(|string| string.into_boxed_str());
+        let added = get("Added").map(|string|string.into_boxed_str());
+        let format = get("Format").map(|string| string.into_boxed_str());
+        let artist = get("Artist").map(|string| string.into_boxed_str());
+        let album_artist = get("AlbumArtist").map(|string| string.into_boxed_str());
+        let title = get("Title").map(|string| string.into_boxed_str());
+        let album = get("Album").map(|string| string.into_boxed_str());
+        let track = get("Track").map(|string| string.parse().unwrap());
+        let date = get("Date").map(|string| string.into_boxed_str());
+        let genre = get("Genre").map(|string| string.into_boxed_str());
+        let disc = get("Disc").map(|string| string.parse().unwrap());
+        let time = get("Time").map(|string| string.parse().unwrap());
+        let duration = get("Duration").map(|string| string.parse().unwrap());
+        let pos = get("Pos").map(|string| string.parse().unwrap());
+        let id = get("Id").map(|string| string.parse().unwrap());
+
+        Ok(
         Self {
             file: Track::first_to_track(first),
-            real_uri: Some(path_buf.into_boxed_path()),
+            real_uri,
             last_modified,
             added,
             format,
@@ -82,7 +85,7 @@ impl Song {
             duration,
             pos,
             id
-        }
+        })
     }
 
     pub fn json(&self) -> serde_json::Result<String> {
