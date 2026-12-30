@@ -340,9 +340,7 @@ impl<'a> Mpd<'a> {
             ConfigKind::Pcre => "pcre",
         };
 
-        let command = format!("{COMMAND} {attribute}");
-
-        println!("{command}");
+        let command = format!("{COMMAND}");
 
         let lines = self.stream.command(&command, &self.addr).await?;
 
