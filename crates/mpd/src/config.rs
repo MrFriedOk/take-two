@@ -11,23 +11,33 @@ pub struct Config {
     music_directory: Box<Path>,
 }
 
+pub enum Error {
+    NoConfig,
+    BaseDirsFailed,
+    MissingMusicDirectory,
+}
+
 impl Config {
-    pub fn new() -> std::io::Result<Self> {
+    pub fn new() -> Result<Self, Error> {
         static MPD: &str = "mpd/mpd.conf";
-        let base = BaseDirs::new().expect("genuinely don't know what to say");
+        let Some(base) = BaseDirs::new() else {
+            return Err(Error::BaseDirsFailed);
+        };
         let path = base.config_dir().join(MPD);
 
-        let contents = read_to_string(&path)?;
+        let result = read_to_string(&path);
 
-        println! {"before: {contents}"};
+        let Ok(content) = result else {
+            return Err(Error::NoConfig);
+        };
 
-        let separated_lines = contents.split("\n").collect::<Vec<&str>>();
+        let line = content.lines().find(|str| str.contains("music_directory"));
 
-        println!("{separated_lines:?} @ {path:?}");
+        let Some(music_directory) = line else {
+            return Err(Error::MissingMusicDirectory);
+        };
 
-        let paired_lines = separated_lines
-            .iter()
-            .map(|unpaired| unpaired.trim_end().split_once(" "));
+        println!("{music_directory}");
 
         let music_directory = path.clone().into_boxed_path();
         Ok(Self {
