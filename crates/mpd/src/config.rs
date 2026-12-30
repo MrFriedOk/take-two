@@ -5,7 +5,10 @@ use std::{
 };
 
 use directories::BaseDirs;
+use serde::Serialize;
+use serde_json::{json, to_string};
 
+#[derive(Serialize)]
 pub struct Config {
     path: PathBuf,
     music_directory: Box<Path>,
@@ -37,13 +40,22 @@ impl Config {
             return Err(Error::MissingMusicDirectory);
         };
 
-        println!("{music_directory}");
+        let Some(split) = music_directory.trim_end().split_once(" ") else {
+            return Err(Error::MissingMusicDirectory);
+        };
+
+        println!("{split:?}");
 
         let music_directory = path.clone().into_boxed_path();
         Ok(Self {
             path,
             music_directory,
         })
+    }
+
+    pub fn json(&self) -> Result<String, serde_json::Error> {
+        let pretty = json!(&self);
+        to_string(&pretty)
     }
 
     pub fn write(&mut self) {}
