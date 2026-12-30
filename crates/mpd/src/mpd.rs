@@ -314,6 +314,7 @@ impl<'a> Mpd<'a> {
             if let Ok(song) = song_result {
                 destination.push(song)
             } else {
+                println!("failed");
                 continue;
             }
         }

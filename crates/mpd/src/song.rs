@@ -11,22 +11,22 @@ pub struct Song {
     #[serde(rename = "snake_case")]
     #[serde(flatten)]
     file: Track,
-    real_uri: Box<Path>,
-    last_modified: Box<str>,
-    added: Box<str>,
-    format: Box<str>,
-    artist: Box<str>,
-    album_artist: Box<str>,
-    title: Box<str>,
-    album: Box<str>,
-    track: u32,
-    date: Box<str>,
-    genre: Box<str>,
-    disc: u32,
-    time: u32,
-    duration: f32,
-    pos: f32,
-    id: u32
+    real_uri: Option<Box<Path>>,
+    last_modified: Option<Box<str>>,
+    added: Option<Box<str>>,
+    format: Option<Box<str>>,
+    artist: Option<Box<str>>,
+    album_artist: Option<Box<str>>,
+    title: Option<Box<str>>,
+    album: Option<Box<str>>,
+    track: Option<u32>,
+    date: Option<Box<str>>,
+    genre: Option<Box<str>>,
+    disc: Option<u32>,
+    time: Option<u32>,
+    duration: Option<f32>,
+    pos: Option<f32>,
+    id: Option<u32>
 }
 
 #[derive(Debug)]
@@ -60,14 +60,14 @@ impl Song {
         let album_artist = get("AlbumArtist")?.into_boxed_str();
         let title = get("Title")?.into_boxed_str();
         let album = get("Album")?.into_boxed_str();
-        let track = get("Track")?.parse().expect("should have been an id");
+        let track = get("Track")?.parse().ok();
         let date = get("Date")?.into_boxed_str();
         let genre = get("Genre")?.into_boxed_str();
-        let disc = get("Disc")?.parse().expect("should have been an id");
-        let time = get("Disc")?.parse().expect("should have been a valid time");
-        let duration = get("Disc")?.parse().expect("should have been a valid time");
-        let pos = get("Pos")?.parse().expect("should have been a valid time");
-        let id = get("Id")?.parse().expect("should have been an id");
+        let disc = get("Disc")?.parse().ok();
+        let time = get("Disc")?.parse().ok();
+        let duration = get("Disc")?.parse().ok();
+        let pos = get("Pos")?.parse().ok();
+        let id = get("Id")?.parse().ok();
         Ok(
         Self {
             file: Track::first_to_track(first),
