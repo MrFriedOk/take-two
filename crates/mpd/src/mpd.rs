@@ -321,22 +321,9 @@ impl<'a> Mpd<'a> {
             .command_seperated(command, &self.addr, SEPRATOR)
             .await?;
 
-        let songs = lines
-            .iter()
-            .map(|pairs| -> Result<Song, SongError> { Song::from_pairs(pairs) })
-            .collect::<Vec<Result<Song, SongError>>>();
-
         let mut destination: Vec<Song> = Vec::new();
 
-        for song_result in songs {
-            if let Ok(mut song) = song_result {
-                song.build_real_uri();
-                destination.push(song)
-            } else {
-                //println!("failed");
-                continue;
-            }
-        }
+        build_songs(lines, &mut destination);
 
         Ok(destination)
     }
@@ -449,5 +436,21 @@ impl<'a> Mpd<'a> {
             .collect::<Vec<Track>>();
 
         Ok(tracks)
+    }
+}
+
+fn build_songs(separated: Vec<Vec<(String, String)>>, destination: &mut Vec<Song>) {
+    let songs = separated
+        .iter()
+        .map(|pairs| -> Result<Song, SongError> { Song::from_pairs(pairs) })
+        .collect::<Vec<Result<Song, SongError>>>();
+    for song_result in songs {
+        if let Ok(mut song) = song_result {
+            song.build_real_uri();
+            destination.push(song)
+        } else {
+            //println!("failed");
+            continue;
+        }
     }
 }
