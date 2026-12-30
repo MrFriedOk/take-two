@@ -289,50 +289,12 @@ impl<'a> Mpd<'a> {
         status.ok_or(std::io::Error::other("couldn't get status"))
     }
 
-    pub async fn search_add(
-        &mut self,
-        name: Option<&str>,
-        filter: Option<Filter<'_>>,
-        position: Option<u64>,
-        create_playlist: bool,
-    ) -> Result<(), Error> {
-        static SEPRATOR: &str = "duration";
-
-        let command = if create_playlist && name.is_some() {
-            "searchadd"
-        }
-        else {
-            "searchaddpl"
-        };
-
-        let filter = match filter {
-            Some(filter) => filter,
-            None => Filter {
-                option: FilterOption::Tag(Tag::Any),
-                operator: Operator::Contains,
-                value,
-            },
-        };
-
-        let command = &format!("{COMMAND} {}", filter.string());
-
-        let lines = self
-            .stream
-            .command_seperated(command, &self.addr, SEPRATOR)
-            .await?;
-
-        let mut destination: Vec<Song> = Vec::new();
-
-        build_songs(lines, &mut destination);
-
-        Ok(destination)
-    }
-    }
-
     pub async fn find(
         &mut self,
         value: &str,
         filter: Option<Filter<'_>>,
+        add: bool,
+        position: Option<u64>,
     ) -> std::io::Result<Vec<Song>> {
         static COMMAND: &str = "find";
         static SEPRATOR: &str = "duration";
@@ -364,6 +326,9 @@ impl<'a> Mpd<'a> {
         &mut self,
         value: &str,
         filter: Option<Filter<'_>>,
+        position: Option<u64>,
+        add: bool,
+        addpl: bool,
     ) -> std::io::Result<Vec<Song>> {
         static COMMAND: &str = "search";
         static SEPRATOR: &str = "duration";
