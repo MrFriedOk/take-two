@@ -29,6 +29,8 @@ impl Config {
         };
         let path = base.config_dir().join(MPD);
 
+        let home = base.home_dir();
+
         let result = read_to_string(&path);
 
         let Ok(content) = result else {
@@ -41,13 +43,13 @@ impl Config {
             return Err(Error::MissingMusicDirectory);
         };
 
-        let replaced = music_directory.replace("\"", "'");
+        let replaced = music_directory.replace("\"", "");
 
         let Some(split) = replaced.trim_end().split_once(" ") else {
             return Err(Error::MissingMusicDirectory);
         };
 
-        let stringed = split.1;
+        let stringed = split.1.replace("~", &home.to_string_lossy());
 
         let music_directory = PathBuf::from(stringed).into_boxed_path();
         Ok(Self {
