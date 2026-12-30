@@ -144,7 +144,12 @@ async fn main() -> std::io::Result<()> {
         Command::Find { value } => {
             let result = mpd.find(&value, None).await?;
 
-            String::from("")
+            let pretty = result
+                .iter()
+                .map(|song| song.json().expect("serialize"))
+                .collect::<Vec<String>>();
+
+            pretty.join(" ")
         }
     };
 

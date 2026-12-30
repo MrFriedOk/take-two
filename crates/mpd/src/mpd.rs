@@ -281,7 +281,11 @@ impl<'a> Mpd<'a> {
         status.ok_or(std::io::Error::other("couldn't get status"))
     }
 
-    pub async fn find(&mut self, value: &str, filter: Option<Filter<'_>>) -> std::io::Result<()> {
+    pub async fn find(
+        &mut self,
+        value: &str,
+        filter: Option<Filter<'_>>,
+    ) -> std::io::Result<Vec<Song>> {
         static COMMAND: &str = "find";
         static SEPRATOR: &str = "duration";
 
@@ -309,19 +313,16 @@ impl<'a> Mpd<'a> {
         let mut destination: Vec<Song> = Vec::new();
 
         for song_result in songs {
-            if let Ok(song) = song_result {
+            if let Ok(mut song) = song_result {
+                song.build_real_uri();
                 destination.push(song)
             } else {
-                println!("failed");
+                //println!("failed");
                 continue;
             }
         }
 
-        for song in destination {
-            println!("{}", song.json()?)
-        }
-
-        Ok(())
+        Ok(destination)
     }
 
     pub async fn getvol(&mut self) -> Result<u8, String> {

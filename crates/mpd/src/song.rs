@@ -43,6 +43,13 @@ impl From<std::io::Error> for SongError {
 }
 
 impl Song {
+    pub fn build_real_uri(&mut self) -> std::io::Result<()> {
+        let split = self.file.file.split("/").collect::<Vec<&str>>();
+
+        println!("{split:?}");
+
+        Ok(())
+    }
     pub fn from_pairs(pairs: &Vec<(String, String)>) -> Result<Self,SongError> {
         let get = |key_ref: &str| -> Option<String> {pairs.iter().find(|(key, _)| key == key_ref).map(|ok| ok.1.clone())};
 
@@ -57,14 +64,14 @@ impl Song {
         let album_artist = get("AlbumArtist").map(|string| string.into_boxed_str());
         let title = get("Title").map(|string| string.into_boxed_str());
         let album = get("Album").map(|string| string.into_boxed_str());
-        let track = get("Track").map(|string| string.parse()?);
+        let track = get("Track").map(|string| string.parse().unwrap());
         let date = get("Date").map(|string| string.into_boxed_str());
         let genre = get("Genre").map(|string| string.into_boxed_str());
         let disc = get("Disc").map(|string| string.parse().unwrap());
         let time = get("Time").map(|string| string.parse().unwrap());
         let duration = get("Duration").map(|string| string.parse().unwrap());
         let pos = get("Pos").map(|string| string.parse().unwrap());
-        let id = get("Id").map(|string| string.parse().unwrap());
+        let id = get("Id").map(|string| string.parse().unwrap()); 
 
         Ok(
         Self {
