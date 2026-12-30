@@ -51,6 +51,24 @@ pub enum Command<'a> {
     },
 }
 
+pub struct Window {
+    start: usize,
+    end: usize,
+}
+
+pub enum WindowError {
+    Invalid,
+}
+
+impl Window {
+    pub fn new(start: usize, end: usize) -> Result<Self, WindowError> {
+        if start >= end {
+            return Err(WindowError::Invalid);
+        };
+        Ok(Self { start, end })
+    }
+}
+
 pub enum Event {
     Status(Status),
     Idle(IdleEvent),
@@ -294,6 +312,7 @@ impl<'a> Mpd<'a> {
         value: &str,
         filter: Option<Filter<'_>>,
         position: Option<u64>,
+        window: Option<Window>,
         case_sensitive: bool,
         add: bool,
         addpl: bool,
