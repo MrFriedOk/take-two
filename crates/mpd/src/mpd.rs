@@ -114,9 +114,16 @@ impl Playlist {
         let results = list
             .iter()
             .map(|pairs| Song::from_pairs(pairs))
-            .collect::<Vec<Vec<Song>>>();
+            .collect::<Vec<Result<Song, SongError>>>();
 
-        songs.push(results);
+        for result in results {
+            match result {
+                Err(song_error) => match song_error {
+                    _ => continue,
+                },
+                Ok(song) => songs.push(song),
+            }
+        }
 
         Ok(Self { songs })
     }

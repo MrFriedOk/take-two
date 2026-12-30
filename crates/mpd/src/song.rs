@@ -1,4 +1,4 @@
-use std::{path::{Path, PathBuf}, sync::mpsc::{Receiver, Sender}};
+use std::{num::ParseIntError, path::{Path, PathBuf}, sync::mpsc::{Receiver, Sender}};
 
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
@@ -31,7 +31,7 @@ pub struct Song {
 
 #[derive(Debug)]
 pub enum SongError {
-    NoPlaying,
+    Parse(ParseIntError),
     Io(std::io::Error),
     Empty,
 }
@@ -57,7 +57,7 @@ impl Song {
         let album_artist = get("AlbumArtist").map(|string| string.into_boxed_str());
         let title = get("Title").map(|string| string.into_boxed_str());
         let album = get("Album").map(|string| string.into_boxed_str());
-        let track = get("Track").map(|string| string.parse().unwrap());
+        let track = get("Track").map(|string| string.parse()?);
         let date = get("Date").map(|string| string.into_boxed_str());
         let genre = get("Genre").map(|string| string.into_boxed_str());
         let disc = get("Disc").map(|string| string.parse().unwrap());
