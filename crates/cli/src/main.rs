@@ -2,16 +2,21 @@ use std::{error::Error, io::BufRead};
 
 use clap::{Arg, Parser, Subcommand};
 
-use mpd::mpd::ConfigKind;
 use mpd::stream::Stream;
 use mpd::{mpd::Mpd, picture::PictureError};
 use std::io::{Write, stdin};
-use tokio::io::AsyncWriteExt;
 
 #[derive(Parser)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
+}
+
+#[derive(Subcommand)]
+enum ConfigKind {
+    Music,
+    Playlist,
+    Pcre,
 }
 
 #[derive(Subcommand)]
@@ -156,6 +161,11 @@ async fn main() -> std::io::Result<()> {
             pretty.join(" ")
         }
         Command::Config { config } => {
+            let config = match config {
+                ConfigKind::Music => mpd::mpd::ConfigKind::Music,
+                ConfigKind::Playlist => mpd::mpd::ConfigKind::Playlist,
+                ConfigKind::Pcre => mpd::mpd::ConfigKind::Pcre,
+            };
             let lines = mpd.config(config).await?;
 
             String::from("")
