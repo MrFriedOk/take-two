@@ -82,6 +82,7 @@ impl From<std::io::Error> for Error {
 pub enum Error {
     NoPlaying,
     Io(std::io::Error),
+    BadInput,
 }
 
 pub struct Mpd<'a> {
@@ -291,10 +292,72 @@ impl<'a> Mpd<'a> {
     pub async fn search_add(
         &mut self,
         name: Option<&str>,
-        filter: Filter,
+        filter: Option<Filter<'_>>,
         position: Option<u64>,
         create_playlist: bool,
-    ) -> std::io::Result<()> {
+    ) -> Result<(), Error> {
+        static SEPRATOR: &str = "duration";
+
+        let command = if create_playlist && name.is_some() {
+            "searchadd"
+        }
+        else {
+            "searchaddpl"
+        };
+
+        let filter = match filter {
+            Some(filter) => filter,
+            None => Filter {
+                option: FilterOption::Tag(Tag::Any),
+                operator: Operator::Contains,
+                value,
+            },
+        };
+
+        let command = &format!("{COMMAND} {}", filter.string());
+
+        let lines = self
+            .stream
+            .command_seperated(command, &self.addr, SEPRATOR)
+            .await?;
+
+        let mut destination: Vec<Song> = Vec::new();
+
+        build_songs(lines, &mut destination);
+
+        Ok(destination)
+    }
+    }
+
+    pub async fn find(
+        &mut self,
+        value: &str,
+        filter: Option<Filter<'_>>,
+    ) -> std::io::Result<Vec<Song>> {
+        static COMMAND: &str = "find";
+        static SEPRATOR: &str = "duration";
+
+        let filter = match filter {
+            Some(filter) => filter,
+            None => Filter {
+                option: FilterOption::Tag(Tag::Any),
+                operator: Operator::Contains,
+                value,
+            },
+        };
+
+        let command = &format!("{COMMAND} {}", filter.string());
+
+        let lines = self
+            .stream
+            .command_seperated(command, &self.addr, SEPRATOR)
+            .await?;
+
+        let mut destination: Vec<Song> = Vec::new();
+
+        build_songs(lines, &mut destination);
+
+        Ok(destination)
     }
 
     pub async fn search(
