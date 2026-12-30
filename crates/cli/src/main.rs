@@ -2,6 +2,7 @@ use std::{error::Error, io::BufRead};
 
 use clap::{Arg, Parser, Subcommand};
 
+use mpd::mpd::ConfigKind;
 use mpd::stream::Stream;
 use mpd::{mpd::Mpd, picture::PictureError};
 use std::io::{Write, stdin};
@@ -40,6 +41,9 @@ enum Command {
     Listall,
     Find {
         value: String,
+    },
+    Config {
+        config: ConfigKind,
     },
 }
 
@@ -150,6 +154,11 @@ async fn main() -> std::io::Result<()> {
                 .collect::<Vec<String>>();
 
             pretty.join(" ")
+        }
+        Command::Config { config } => {
+            let lines = mpd.config(config).await?;
+
+            String::from("")
         }
     };
 
