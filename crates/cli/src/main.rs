@@ -154,7 +154,16 @@ async fn main() -> std::io::Result<()> {
         Command::Search { value } => {
             let window = Window::new(0, 981).map_err(|_| std::io::Error::other("too lazy"))?;
             let result = mpd
-                .search(&value, None, None, None, false, true, false, Some("touhou"))
+                .search(
+                    &value,
+                    None,
+                    None,
+                    None,
+                    false,
+                    false,
+                    false,
+                    Some("touhou"),
+                )
                 .await
                 .map_err(|_| std::io::Error::other("too lazy"))?;
 
