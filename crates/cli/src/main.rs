@@ -4,7 +4,7 @@ use clap::{Arg, Parser, Subcommand, ValueEnum};
 
 use mpd::stream::Stream;
 use mpd::{mpd::Mpd, picture::PictureError};
-use std::io::{Write, stdin};
+use std::io::{self, Write, stdin};
 
 #[derive(Parser)]
 struct Cli {
@@ -166,9 +166,17 @@ async fn main() -> std::io::Result<()> {
                 ConfigKind::Playlist => mpd::mpd::ConfigKind::Playlist,
                 ConfigKind::Pcre => mpd::mpd::ConfigKind::Pcre,
             };
-            let lines = mpd.show_config(config).await?;
+            let config = mpd.show_config(config).await.map_err(|error| match error {
+                mpd::config::Error::NoConfig => std::io::Error::other("no mpd config"),
+                mpd::config::Error::BaseDirsFailed => {
+                    std::io::Error::other("base directories failed?")
+                }
+                mpd::config::Error::MissingMusicDirectory => {
+                    std::io::Error::other("no music directory specified")
+                }
+            })?;
 
-            String::from("")
+            config.json()?
         }
     };
 

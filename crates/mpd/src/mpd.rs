@@ -332,7 +332,10 @@ impl<'a> Mpd<'a> {
         Ok(destination)
     }
 
-    pub async fn show_config(&mut self, config: ConfigKind) -> std::io::Result<Config> {
+    pub async fn show_config(
+        &mut self,
+        config: ConfigKind,
+    ) -> Result<Config, crate::config::Error> {
         //'a: {
         //idk why i didn't delete this
         //    static COMMAND: &str = "config";
