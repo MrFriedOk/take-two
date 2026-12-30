@@ -93,8 +93,6 @@ impl Stream {
         loop {
             let line = self.read_line().await?;
 
-            println!("{line}");
-
             if line.is_empty() {
                 return Err(Error::Timeout);
             }

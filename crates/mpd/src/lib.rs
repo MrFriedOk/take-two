@@ -1,3 +1,4 @@
+pub mod config;
 pub mod filter;
 pub mod idle;
 pub mod mpd;
