@@ -1,6 +1,7 @@
 use std::{
     fs::{File, read_to_string},
     io::Read,
+    mem::replace,
     path::{Path, PathBuf},
 };
 
@@ -40,13 +41,15 @@ impl Config {
             return Err(Error::MissingMusicDirectory);
         };
 
-        let Some(split) = music_directory.trim_end().split_once(" ") else {
+        let replaced = music_directory.replace("\"", "'");
+
+        let Some(split) = replaced.trim_end().split_once(" ") else {
             return Err(Error::MissingMusicDirectory);
         };
 
-        println!("{split:?}");
+        let stringed = split.1;
 
-        let music_directory = path.clone().into_boxed_path();
+        let music_directory = PathBuf::from(stringed).into_boxed_path();
         Ok(Self {
             path,
             music_directory,
