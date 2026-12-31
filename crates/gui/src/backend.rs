@@ -6,7 +6,13 @@ use std::{
     thread::{self},
 };
 
-use mpd::{idle::Idle, mpd::Mpd, song::Track, stream::Stream};
+use mpd::{
+    idle::Idle,
+    io::{Command, Event},
+    mpd::Mpd,
+    song::Track,
+    stream::Stream,
+};
 use std::sync::Mutex;
 
 pub struct Backend<'a> {

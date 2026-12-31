@@ -1,5 +1,6 @@
 use std::{
     ops::Deref,
+    path::Path,
     sync::{
         Arc, Mutex,
         mpsc::{Receiver, Sender, channel},
@@ -17,6 +18,7 @@ mod gui;
 use gui::TakeTwo;
 use mpd::{
     idle::{Idle, MIXER, OUTPUT, PLAYLIST},
+    io::{Command, Event},
     playlist::StoredPlaylist,
     song::Track,
 };
@@ -49,13 +51,14 @@ async fn init_idle(tx: Sender<Event>, addr: &str) {
 }
 
 fn get_icon(icon: Arc<IconData>) {
-    static PATH: &Path = "../assets/icon.png";
+    let path = Path::new("../assets/icon.png");
 
-    let Ok(bytes) = std::fs::read(PATH) else {
-        return;
+    match std::fs::read(path) {
+        Err(error) => {
+            eprintln!("couldn't get icon: {error}");
+        }
+        Ok(bytes) => println!("{bytes:?}"),
     };
-
-    println!("{bytes:?}");
 }
 
 fn main() -> eframe::Result {

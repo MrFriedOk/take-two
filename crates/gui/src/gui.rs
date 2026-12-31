@@ -12,6 +12,7 @@ use egui::{
     Visuals, include_image,
 };
 use mpd::{
+    io::{Command, Event, IdleEvent},
     mpd::Mpd,
     playlist::StoredPlaylist,
     song::{Song, Track},
