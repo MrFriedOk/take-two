@@ -2,7 +2,6 @@ use std::{error::Error, io::BufRead};
 
 use clap::{Arg, Parser, Subcommand, ValueEnum};
 
-use mpd::mpd::Window;
 use mpd::stream::Stream;
 use mpd::{mpd::Mpd, picture::PictureError};
 use std::io::{self, Write, stdin};
@@ -65,12 +64,18 @@ enum Command {
         config: ConfigKind,
     },
     Delete {
-        id: Option<usize>,
-        window: Option<(usize, usize)>,
+        position: Option<usize>
+        window: Option<Window>,
     },
     DeleteId {
         id: usize,
     },
+}
+
+#[derive(Clone)]
+struct Window {
+    start: usize,
+    end: usize,
 }
 
 //const BAD: &str = "bad input!";
@@ -235,6 +240,21 @@ async fn main() -> std::io::Result<()> {
                 .collect::<Vec<String>>();
 
             pretty.join(" ")
+        }
+        Command::Delete {window, position } => {
+
+            let (position,window) = (position,window);
+
+            if window.is_some() && position.is_some() {
+                position = None
+            }
+
+            mpd.delete(None, position, window);
+
+            String::from("")
+        }
+        Command::DeleteId { id} => {
+            mpd.delete(Some(id),None,None);
         }
         Command::Config { config } => {
             let config = match config {

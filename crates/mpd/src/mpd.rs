@@ -218,7 +218,7 @@ impl<'a> Mpd<'a> {
         }
     }
 
-    pub async fn add(&mut self, uri: &str, position: Option<u64>) -> std::io::Result<u64> {
+    pub async fn add(&mut self, uri: &str, position: Option<usize>) -> std::io::Result<u64> {
         static COMMAND: &str = "add";
         let position = position.unwrap_or_default();
 
