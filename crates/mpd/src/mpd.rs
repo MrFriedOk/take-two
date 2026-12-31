@@ -69,7 +69,7 @@ impl Window {
     }
 
     pub fn string(&self) -> String {
-        format!("{}:{}",self.start,self.end)
+        format!("{}:{}", self.start, self.end)
     }
 }
 
@@ -384,30 +384,35 @@ impl<'a> Mpd<'a> {
         Ok(destination)
     }
 
-    pub async fn delete(&mut self, id: Option<usize>,  position: Option<usize>, window: Option<Window>) -> Result<(), Error> {
+    pub async fn delete(
+        &mut self,
+        id: Option<usize>,
+        position: Option<usize>,
+        window: Option<Window>,
+    ) -> Result<(), Error> {
         if position.is_some() && window.is_some() {
-            return Err(Error::BadInput)
+            return Err(Error::BadInput);
         };
 
         let mut args = String::new();
 
         if id.is_none() {
-        let selector = match position {
-            Some(position) => position.to_string(),
-            None => {
-                match window {
-                        Some(window) => window.
-                    }
-            }
-        };
+            let selector = match position {
+                Some(position) => position.to_string(),
+                None => match window {
+                    Some(window) => window.string(),
+                    None => return Err(Error::BadInput),
+                },
+            };
             args = selector
         };
 
         let command = match id {
             Some(id) => &format!("deleteid {id}"),
-            None => &format!("delete {}")
-        }
-        
+            None => &format!("delete {args}"),
+        };
+
+        println!("{command}");
 
         Ok(())
     }

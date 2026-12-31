@@ -39,7 +39,7 @@ enum Command {
     Playlist,
     Add {
         uri: String,
-        position: Option<u64>,
+        position: Option<usize>,
     },
     Picture {
         uri: String,
@@ -63,6 +63,13 @@ enum Command {
     },
     Config {
         config: ConfigKind,
+    },
+    Delete {
+        id: Option<usize>,
+        window: Option<(usize, usize)>,
+    },
+    DeleteId {
+        id: usize,
     },
 }
 
