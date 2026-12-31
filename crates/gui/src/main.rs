@@ -48,7 +48,15 @@ async fn init_idle(tx: Sender<Event>, addr: &str) {
     idle.listen(addr).await.expect("you shouldn't break");
 }
 
-fn get_icon(icon: Arc<IconData>) {}
+fn get_icon(icon: Arc<IconData>) {
+    static PATH: &Path = "../assets/icon.png";
+
+    let Ok(bytes) = std::fs::read(PATH) else {
+        return;
+    };
+
+    println!("{bytes:?}");
+}
 
 fn main() -> eframe::Result {
     static ADDR: &str = "127.0.0.1:6600";
@@ -63,7 +71,7 @@ fn main() -> eframe::Result {
     let viewport = ViewportBuilder {
         title: Some(String::from("take-two")),
         app_id: Some(String::from("take-two")),
-        icon,
+        icon: Some(icon),
         ..Default::default()
     };
 

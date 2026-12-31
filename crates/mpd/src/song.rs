@@ -4,7 +4,7 @@ use directories::BaseDirs;
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
-use crate::{mpd::{Command, Event, Mpd}, picture::Picture};
+use crate::{io::{Command, Event}, mpd::Mpd, picture::Picture};
 
 #[derive(Serialize,Debug)]
 #[serde(rename_all = "PascalCase")]
