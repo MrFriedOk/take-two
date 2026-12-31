@@ -133,7 +133,13 @@ impl<'a> Backend<'a> {
                     .map_err(|_| std::io::Error::other("blah blah blah"))?;
                 }
                 Command::GetPlaylists { list } => {
-                    let lines = mpd.stored_playlists().await?;
+                    let playlists = mpd.stored_playlists().await?;
+
+                    let mut arc = list.lock().expect("lock mutex");
+
+                    for playlis in playlists {
+                        arc.push(playlis);
+                    }
                 }
             };
         }

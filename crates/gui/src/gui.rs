@@ -80,29 +80,31 @@ impl<'a> TakeTwo<'a> {
     fn list(&mut self, ui: &mut Ui) {
         let height = ui.text_style_height(&TextStyle::Body);
         let guard = self.tracks.lock().expect("lock mutex");
-        ScrollArea::vertical().show_rows(ui, height, guard.len(), |ui, range| {
-            for track in guard.iter() {
-                ui.push_id(track.file.clone(), |ui| {
-                    ui.vertical(|ui| {
-                        //let option = track.image(&self.tx, &self.rx);
-                        //let source = match option {
-                        //    Some(picture) => {
-                        //        let picture = picture;
-                        //        let uri = picture.uri();
-                        //        Image::from_uri(uri).source(ui)
-                        //    }
-                        //    None => include_image!("../assets/placeholder.png"),
-                        //};
+        ScrollArea::vertical()
+            .id_salt("songs_list_basic")
+            .show_rows(ui, height, guard.len(), |ui, range| {
+                for track in guard.iter() {
+                    ui.push_id(track.file.clone(), |ui| {
+                        ui.vertical(|ui| {
+                            //let option = track.image(&self.tx, &self.rx);
+                            //let source = match option {
+                            //    Some(picture) => {
+                            //        let picture = picture;
+                            //        let uri = picture.uri();
+                            //        Image::from_uri(uri).source(ui)
+                            //    }
+                            //    None => include_image!("../assets/placeholder.png"),
+                            //};
 
-                        //ui.image(source);
-                        ui.horizontal(|ui| {
-                            ui.label(&track.file);
-                        });
-                        //println!("image would be here, enjoy this spam instead");
-                    })
-                });
-            }
-        });
+                            //ui.image(source);
+                            ui.horizontal(|ui| {
+                                ui.label(&track.file);
+                            });
+                            //println!("image would be here, enjoy this spam instead");
+                        })
+                    });
+                }
+            });
     }
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
