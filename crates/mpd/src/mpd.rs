@@ -59,9 +59,11 @@ pub enum Command<'a> {
         value: String,
         filter: Option<Filter<'a>>,
         sort: Option<char>,
+        position: Option<usize>,
         window: Option<Window>,
         playlist: bool,
         case_sensitive: bool,
+        name: Option<&'a str>,
     },
 }
 

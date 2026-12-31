@@ -91,20 +91,44 @@ impl<'a> Backend<'a> {
                     filter,
                     sort,
                     window,
+                    case_sensitive,
                 } => {
                     mpd.search(
+                        &value,
+                        filter,
+                        None,
+                        window,
+                        case_sensitive,
+                        false,
+                        false,
+                        None,
+                    )
+                    .await
+                    .map_err(|_| std::io::Error::other("yeah i'll do this later"))?;
+                }
+                Command::SearchAdd {
+                    value,
+                    filter,
+                    sort,
+                    window,
+                    playlist,
+                    case_sensitive,
+                    position,
+                    name,
+                } => mpd
+                    .search(
                         &value,
                         filter,
                         position,
                         window,
                         case_sensitive,
-                        add,
-                        addpl,
+                        true,
+                        playlist,
                         name,
                     )
-                    .await?
-                }
-            }
+                    .await
+                    .map_err(|_| std::io::Error::other("blah blah blah"))?,
+            };
         }
 
         Err(std::io::Error::other("backend loop broke"))
