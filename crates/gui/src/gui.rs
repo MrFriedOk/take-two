@@ -32,18 +32,22 @@ pub enum Screen {
     Queue,
 }
 
-pub struct TakeTwo {
+pub struct TakeTwo<'a> {
     dark: bool,
     panel: Rgb,
     status: Option<Status>,
     tracks: Arc<Mutex<Vec<Track>>>,
-    tx: Sender<Command>,
+    tx: Sender<Command<'a>>,
     rx: Receiver<Event>,
     screen: Screen,
 }
 
-impl TakeTwo {
-    pub fn new(tracks: Arc<Mutex<Vec<Track>>>, tx: Sender<Command>, rx: Receiver<Event>) -> Self {
+impl<'a> TakeTwo<'a> {
+    pub fn new(
+        tracks: Arc<Mutex<Vec<Track>>>,
+        tx: Sender<Command<'a>>,
+        rx: Receiver<Event>,
+    ) -> Self {
         Self {
             dark: true,
             status: None,
@@ -110,6 +114,7 @@ impl TakeTwo {
                         IdleEvent::Playlist => println!("playlist popup"),
                     },
                     Event::Image(picture) => println!("give image to track"),
+                    Event::Add(id)
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => break,

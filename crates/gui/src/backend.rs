@@ -14,9 +14,9 @@ use mpd::{
 };
 use std::sync::Mutex;
 
-pub struct Backend {
+pub struct Backend<'a> {
     tx: Sender<Event>,
-    rx: Receiver<Command>,
+    rx: Receiver<Command<'a>>,
     tracks: Arc<Mutex<Vec<Track>>>,
 }
 
@@ -37,8 +37,12 @@ impl IdleBackend {
     }
 }
 
-impl Backend {
-    pub fn new(tracks: Arc<Mutex<Vec<Track>>>, tx: Sender<Event>, rx: Receiver<Command>) -> Self {
+impl<'a> Backend<'a> {
+    pub fn new(
+        tracks: Arc<Mutex<Vec<Track>>>,
+        tx: Sender<Event>,
+        rx: Receiver<Command<'a>>,
+    ) -> Self {
         Self { tracks, tx, rx }
     }
 
