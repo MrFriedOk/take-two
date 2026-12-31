@@ -32,7 +32,11 @@ impl Display for Event {
             Event::Image(picture) => write(Some(picture.size.to_string())),
             Event::Add(id) => write(Some(id.to_string())),
             Event::Search(result) => {
-                write(Some(result.json().map_err(|_| std::fmt::Error::default())?))
+                if let Some(result) = result {
+                    write(Some(result.json().map_err(|_| std::fmt::Error::default())?))
+                } else {
+                    write(Some(String::from("Playlist updated")))
+                }
             }
         }
     }
@@ -46,9 +50,18 @@ pub enum Command<'a> {
     Seek(f64, bool),
     Search {
         value: String,
-        filter: Filter<'a>,
+        filter: Option<Filter<'a>>,
         sort: Option<char>,
-        window: Window,
+        window: Option<Window>,
+        case_sensitive: bool,
+    },
+    SearchAdd {
+        value: String,
+        filter: Option<Filter<'a>>,
+        sort: Option<char>,
+        window: Option<Window>,
+        playlist: bool,
+        case_sensitive: bool,
     },
 }
 
@@ -79,7 +92,7 @@ pub enum Event {
     Idle(IdleEvent),
     Image(Picture),
     Add(usize),
-    Search(Track),
+    Search(Option<Track>),
 }
 
 pub enum IdleEvent {
