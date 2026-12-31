@@ -8,6 +8,7 @@ use std::{
 };
 
 use eframe::{NativeOptions, run_native};
+use egui::{IconData, ViewportBuilder};
 use egui_extras::install_image_loaders;
 
 mod backend;
@@ -47,8 +48,28 @@ async fn init_idle(tx: Sender<Event>, addr: &str) {
     idle.listen(addr).await.expect("you shouldn't break");
 }
 
+fn get_icon(icon: Arc<IconData>) -> std::io::Result<()> {
+
+    Ok(())
+}
+
 fn main() -> eframe::Result {
     static ADDR: &str = "127.0.0.1:6600";
+
+    let icon = Arc::new(IconData::default());
+
+    let icon_thread = Builder::new().name(String::from("icon-builder"));
+
+    icon_thread.spawn(move || std::io::Result<()> {
+        get_icon()
+    });
+
+    let viewport = ViewportBuilder {
+        title: Some(String::from("take-two")),
+        app_id: Some(String::from("take-two")),
+        icon,
+        ..Default::default()
+    };
 
     let options = NativeOptions {
         ..Default::default()
