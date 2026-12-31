@@ -141,6 +141,7 @@ impl<'a> Backend<'a> {
                         arc.push(playlis);
                     }
                 }
+                Command::GetTracks { list } => {}
             };
         }
 

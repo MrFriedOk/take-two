@@ -1,0 +1,71 @@
+pub enum Event {
+    Status(Status),
+    Idle(IdleEvent),
+    Image(Picture),
+    Add(usize),
+    Search(Option<Track>),
+}
+
+pub enum IdleEvent {
+    Mixer,
+    Output,
+    Playlist,
+}
+
+pub enum Command<'a> {
+    Status,
+    Play(Option<usize>),
+    Image(Box<str>),
+    Add(Box<str>, Option<usize>),
+    Seek(f64, bool),
+    Search {
+        value: String,
+        filter: Option<Filter<'a>>,
+        sort: Option<char>,
+        window: Option<Window>,
+        case_sensitive: bool,
+    },
+    SearchAdd {
+        value: String,
+        filter: Option<Filter<'a>>,
+        sort: Option<char>,
+        position: Option<usize>,
+        window: Option<Window>,
+        playlist: bool,
+        case_sensitive: bool,
+        name: Option<&'a str>,
+    },
+    GetPlaylists {
+        list: Arc<Mutex<Vec<StoredPlaylist>>>,
+    },
+    GetTracks {
+        list: Arc<Mutex<Vec<Track>>>,
+    },
+}
+
+impl Display for Event {
+    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
+        let mut write = |option: Option<String>| -> std::fmt::Result {
+            let arg = &*option.unwrap_or_default();
+            writeln!(formatter, "Event: {arg}")
+        };
+
+        match self {
+            Event::Status(status) => write(status.json().ok()),
+            Event::Idle(idle_event) => match idle_event {
+                IdleEvent::Mixer => write(None),
+                IdleEvent::Output => write(None),
+                IdleEvent::Playlist => write(None),
+            },
+            Event::Image(picture) => write(Some(picture.size.to_string())),
+            Event::Add(id) => write(Some(id.to_string())),
+            Event::Search(result) => {
+                if let Some(result) = result {
+                    write(Some(result.json().map_err(|_| std::fmt::Error::default())?))
+                } else {
+                    write(Some(String::from("Playlist updated")))
+                }
+            }
+        }
+    }
+}
