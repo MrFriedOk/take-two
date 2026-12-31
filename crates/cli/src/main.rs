@@ -250,18 +250,22 @@ async fn main() -> std::io::Result<()> {
         }
         Command::Delete {window, position } => {
 
-            let (position,window) = (position,window);
+            let (position,mut window) = (position,window);
 
             if window.is_some() && position.is_some() {
                 position = None
             }
 
-            mpd.delete(None, position, window.map(|window| window.to_lib()));
+            let window = window.map(|window| -> Result<mpd::mpd::Window, WindowError> {window.to_lib()});
+
+            mpd.delete(None, position, window);
 
             String::from("")
         }
         Command::DeleteId { id} => {
             mpd.delete(Some(id),None,None);
+
+            String::from("")
         }
         Command::Config { config } => {
             let config = match config {
