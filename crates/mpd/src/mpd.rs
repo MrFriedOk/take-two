@@ -380,6 +380,34 @@ impl<'a> Mpd<'a> {
         Ok(destination)
     }
 
+    pub async fn delete(&mut self, id: Option<usize>,  position: Option<usize>, window: Option<Window>) -> Result<(), Error> {
+        if position.is_some() && window.is_some() {
+            return Err(Error::BadInput)
+        };
+
+        let mut args = String::new();
+
+        if id.is_none() {
+        let selector = match position {
+            Some(position) => position.to_string(),
+            None => {
+                match window {
+                        Some(window) => window.
+                    }
+            }
+        };
+            args = selector
+        };
+
+        let command = match id {
+            Some(id) => &format!("deleteid {id}"),
+            None => &format!("delete {}")
+        }
+        
+
+        Ok(())
+    }
+
     pub async fn show_config(
         &mut self,
         config: ConfigKind,
