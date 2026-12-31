@@ -35,32 +35,40 @@ pub enum Screen {
     Search,
 }
 
+pub struct Library {
+    tracks: Arc<Mutex<Vec<Track>>>,
+    stored_playlists: Arc<Mutex<Vec<StoredPlaylist>>>,
+}
+
+impl Library {
+    pub fn new() -> Self {
+        Self {
+            tracks: Arc::new(Mutex::new(Vec::new())),
+            stored_playlists: Arc::new(Mutex::new(Vec::new())),
+        }
+    }
+}
+
 pub struct TakeTwo<'a> {
     dark: bool,
     panel: Rgb,
     status: Option<Status>,
-    tracks: Arc<Mutex<Vec<Track>>>,
     tx: Sender<Command<'a>>,
     rx: Receiver<Event>,
     screen: Screen,
-    stored_playlists: Arc<Mutex<Vec<StoredPlaylist>>>,
+    library: Library,
 }
 
 impl<'a> TakeTwo<'a> {
-    pub fn new(
-        tracks: Arc<Mutex<Vec<Track>>>,
-        tx: Sender<Command<'a>>,
-        rx: Receiver<Event>,
-    ) -> Self {
+    pub fn new(tx: Sender<Command<'a>>, rx: Receiver<Event>) -> Self {
         Self {
             dark: true,
             status: None,
             panel: Rgb(10, 10, 10),
-            tracks,
             tx,
             rx,
             screen: Screen::Home,
-            stored_playlists: Arc::new(Mutex::new(Vec::new())),
+            library: Library::new(),
         }
     }
     fn style(&self, context: &Context) {
@@ -79,7 +87,7 @@ impl<'a> TakeTwo<'a> {
 
     fn list(&mut self, ui: &mut Ui) {
         let height = ui.text_style_height(&TextStyle::Body);
-        let guard = self.tracks.lock().expect("lock mutex");
+        let guard = self.library.tracks.lock().expect("lock mutex");
         ScrollArea::vertical()
             .id_salt("songs_list_basic")
             .show_rows(ui, height, guard.len(), |ui, range| {
@@ -154,16 +162,16 @@ impl<'a> TakeTwo<'a> {
     fn queue_screen(&mut self, ui: &mut Ui) {}
 
     fn playlists_screen(&mut self, ui: &mut Ui) {
-        let stored = self.stored_playlists.lock().expect("lock mutex");
+        let stored = self.library.stored_playlists.lock().expect("lock mutex");
 
-        if self.stored_playlists.is_poisoned() {
+        if self.library.stored_playlists.is_poisoned() {
             ui.label("error");
             return;
         };
 
         if stored.is_empty() {
             match self.tx.send(Command::GetPlaylists {
-                list: Arc::clone(&self.stored_playlists),
+                list: Arc::clone(&self.library.stored_playlists),
             }) {
                 Ok(()) => (),
                 Err(error) => eprintln!("{error}"),
