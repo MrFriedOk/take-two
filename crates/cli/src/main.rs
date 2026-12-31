@@ -256,7 +256,11 @@ async fn main() -> std::io::Result<()> {
                 position = None
             }
 
-            let window = window.map(|window| -> Result<mpd::mpd::Window, WindowError> {window.to_lib()});
+            let window = window.map(|window| {
+                let Ok(window) = window.to_lib() else {return Err(std::io::Error::other("hi"))};
+                window
+            });
+
 
             mpd.delete(None, position, window);
 
