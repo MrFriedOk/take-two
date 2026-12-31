@@ -164,20 +164,70 @@ async fn main() -> std::io::Result<()> {
                 .join(" ");
             formatted
         }
-        Command::Search { value, name } => {
-            let window = Window::new(0, 981).map_err(|_| std::io::Error::other("too lazy"))?;
+        Command::Search { value } => {
             let result = mpd
-                .search(&value, None, None, None, false, false, false, Some(&name))
+                .search(&value, None, None, None, false, false, false, None)
                 .await
                 .map_err(|_| std::io::Error::other("too lazy"))?;
 
-            //let pretty = result
-            //    .iter()
-            //    .map(|song| song.json().expect("serialize"))
-            //    .collect::<Vec<String>>();
+            let pretty = result
+                .iter()
+                .map(|song| song.json().expect("serialize"))
+                .collect::<Vec<String>>();
 
-            //pretty.join(" ")
-            String::from("")
+            pretty.join(" ")
+        }
+        Command::Find { value } => {
+            let result = mpd
+                .search(&value, None, None, None, false, false, false, None)
+                .await
+                .map_err(|_| std::io::Error::other("too lazy"))?;
+
+            let pretty = result
+                .iter()
+                .map(|song| song.json().expect("serialize"))
+                .collect::<Vec<String>>();
+
+            pretty.join(" ")
+        }
+        Command::SearchAdd { value } => {
+            let result = mpd
+                .search(&value, None, None, None, false, true, false, None)
+                .await
+                .map_err(|_| std::io::Error::other("too lazy"))?;
+
+            let pretty = result
+                .iter()
+                .map(|song| song.json().expect("serialize"))
+                .collect::<Vec<String>>();
+
+            pretty.join(" ")
+        }
+        Command::FindAdd { value } => {
+            let result = mpd
+                .search(&value, None, None, None, true, true, false, None)
+                .await
+                .map_err(|_| std::io::Error::other("too lazy"))?;
+
+            let pretty = result
+                .iter()
+                .map(|song| song.json().expect("serialize"))
+                .collect::<Vec<String>>();
+
+            pretty.join(" ")
+        }
+        Command::SearchAddNew { value, name } => {
+            let result = mpd
+                .search(&value, None, None, None, false, true, true, Some(&name))
+                .await
+                .map_err(|_| std::io::Error::other("too lazy"))?;
+
+            let pretty = result
+                .iter()
+                .map(|song| song.json().expect("serialize"))
+                .collect::<Vec<String>>();
+
+            pretty.join(" ")
         }
         Command::Config { config } => {
             let config = match config {
