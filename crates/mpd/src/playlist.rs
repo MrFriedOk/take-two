@@ -1,4 +1,5 @@
 use serde::Serialize;
+use serde_json::{json, to_string};
 
 use crate::song::{Song, SongError};
 
@@ -7,12 +8,13 @@ pub struct Playlist {
     songs: Vec<Song>,
 }
 
+#[derive(Serialize)]
 pub struct StoredPlaylist {
     name: Box<str>,
 }
 
 #[derive(Debug)]
-enum PlaylistError {
+pub enum PlaylistError {
     NoPlaying,
     Song(SongError),
 }
@@ -63,5 +65,10 @@ impl StoredPlaylist {
         Some(Self {
             name: name.into_boxed_str(),
         })
+    }
+
+    pub fn json(&self) -> serde_json::Result<String> {
+        let pretty = json!(self);
+        to_string(&pretty)
     }
 }

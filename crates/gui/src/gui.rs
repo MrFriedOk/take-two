@@ -12,7 +12,8 @@ use egui::{
     Visuals, include_image,
 };
 use mpd::{
-    mpd::{Command, Event, IdleEvent, Mpd, Playlist},
+    mpd::{Command, Event, IdleEvent, Mpd},
+    playlist::StoredPlaylist,
     song::{Song, Track},
     status::Status,
     stream::Stream,
@@ -42,7 +43,7 @@ pub struct TakeTwo<'a> {
     tx: Sender<Command<'a>>,
     rx: Receiver<Event>,
     screen: Screen,
-    stored_playlists: Arc<Mutex<Vec<Playlist>>>,
+    stored_playlists: Arc<Mutex<Vec<StoredPlaylist>>>,
 }
 
 impl<'a> TakeTwo<'a> {

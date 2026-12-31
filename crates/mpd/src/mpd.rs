@@ -8,6 +8,7 @@ use serde_json::{json, to_string};
 use crate::config::Config;
 use crate::filter::{Filter, FilterOption, Operator};
 use crate::picture::{Picture, PictureError};
+use crate::playlist::{Playlist, StoredPlaylist};
 use crate::song::{self, Song, SongError, Track};
 use crate::status::{State, Status};
 use crate::stream::Stream;
@@ -180,7 +181,7 @@ impl<'a> Mpd<'a> {
         Ok(())
     }
 
-    pub async fn stored_playlists(&mut self) -> std::io::Result<Vec<Playlist>> {
+    pub async fn stored_playlists(&mut self) -> std::io::Result<Vec<StoredPlaylist>> {
         static COMMAND: &str = "listplaylists";
         static SEPERATOR: &str = "Last-Modified";
 
@@ -189,16 +190,21 @@ impl<'a> Mpd<'a> {
             .command_seperated(COMMAND, &self.addr, SEPERATOR)
             .await?;
 
-        println!("{lines:?}");
+        let playlists = lines
+            .iter()
+            .map(|pairs| StoredPlaylist::from_pairs(pairs))
+            .collect::<Vec<Option<StoredPlaylist>>>();
 
-        //let playlists = lines
-        //    .iter()
-        //    .map(|list| Playlist::from_list(list))
-        //    .collect::<Vec<Playlist>>();
+        let mut destination: Vec<StoredPlaylist> = Vec::new();
 
-        let playlists = Vec::new();
+        for playlist in playlists {
+            match playlist {
+                Some(stored) => destination.push(stored),
+                None => continue,
+            }
+        }
 
-        Ok(playlists)
+        Ok(destination)
     }
 
     pub async fn playlist(&mut self) -> std::io::Result<Playlist> {
