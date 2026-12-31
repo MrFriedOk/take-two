@@ -132,7 +132,9 @@ impl<'a> Backend<'a> {
                     .await
                     .map_err(|_| std::io::Error::other("blah blah blah"))?;
                 }
-                Command::GetPlaylists { list } => {}
+                Command::GetPlaylists { list } => {
+                    let lines = mpd.stored_playlists().await?;
+                }
             };
         }
 

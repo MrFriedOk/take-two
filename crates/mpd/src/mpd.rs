@@ -222,14 +222,17 @@ impl<'a> Mpd<'a> {
         Ok(())
     }
 
-    pub async fn stored_playlists(&mut self) -> std::io::Result<()> {
+    pub async fn stored_playlists(&mut self) -> std::io::Result<Vec<Playlist>> {
         static COMMAND: &str = "listplaylists";
 
-        let lines = self.stream.command(COMMAND, &self.addr).await?;
+        let lines = self.stream.command_seperated(COMMAND, &self.addr).await?;
 
-        println!("{lines:?}");
+        let playlists = lines
+            .iter()
+            .map(|list| Playlist::from_list(list))
+            .collect::<Vec<Playlist>>();
 
-        Ok(())
+        Ok(playlists)
     }
 
     pub async fn playlist(&mut self) -> std::io::Result<Playlist> {
