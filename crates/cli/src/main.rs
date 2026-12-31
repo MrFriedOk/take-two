@@ -47,7 +47,19 @@ enum Command {
     Listall,
     Search {
         value: String,
+    },
+    SearchAdd {
+        value: String,
+    },
+    SearchAddNew {
+        value: String,
         name: String,
+    },
+    Find {
+        value: String,
+    },
+    FindAdd {
+        value: String,
     },
     Config {
         config: ConfigKind,

@@ -317,7 +317,7 @@ impl<'a> Mpd<'a> {
         add: bool,
         addpl: bool,
         name: Option<&str>,
-    ) -> Result<Option<Vec<Song>>, Error> {
+    ) -> Result<Vec<Song>, Error> {
         static SEPRATOR: &str = "duration";
 
         if addpl && !add {
@@ -368,8 +368,6 @@ impl<'a> Mpd<'a> {
             command.push_str(&format!(" {position}"));
         }
 
-        println!("{command}");
-
         let lines = self
             .stream
             .command_seperated(&command, &self.addr, SEPRATOR)
@@ -379,7 +377,7 @@ impl<'a> Mpd<'a> {
 
         build_songs(lines, &mut destination);
 
-        Ok(Some(destination))
+        Ok(destination)
     }
 
     pub async fn show_config(
