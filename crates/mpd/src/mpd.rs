@@ -68,7 +68,7 @@ pub enum Command<'a> {
         name: Option<&'a str>,
     },
     GetPlaylists {
-        list: Arc<Mutex<Vec<Playlist>>>,
+        list: Arc<Mutex<Vec<StoredPlaylist>>>,
     },
 }
 

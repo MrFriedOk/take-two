@@ -154,10 +154,18 @@ impl<'a> TakeTwo<'a> {
     fn playlists_screen(&mut self, ui: &mut Ui) {
         let stored = self.stored_playlists.lock().expect("lock mutex");
 
+        if self.stored_playlists.is_poisoned() {
+            ui.label("error");
+            return;
+        };
+
         if stored.is_empty() {
-            self.tx.send(Command::GetPlaylists {
+            match self.tx.send(Command::GetPlaylists {
                 list: Arc::clone(&self.stored_playlists),
-            });
+            }) {
+                Ok(()) => (),
+                Err(error) => eprintln!("{error}"),
+            };
             ui.label("loading");
         };
     }
