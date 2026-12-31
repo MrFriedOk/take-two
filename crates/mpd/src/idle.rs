@@ -2,10 +2,7 @@ use std::{sync::mpsc::Sender, thread::sleep, time::Duration};
 
 use tokio::task::yield_now;
 
-use crate::{
-    mpd::{Event, IdleEvent},
-    stream::Stream,
-};
+use crate::stream::Stream;
 
 pub const MIXER: &str = "mixer";
 pub const OUTPUT: &str = "output";

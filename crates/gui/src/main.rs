@@ -22,8 +22,6 @@ use mpd::{
 
 use crate::backend::{Backend, IdleBackend};
 
-pub mod io;
-
 pub struct Library {
     pub tracks: Arc<Mutex<Vec<Track>>>,
     pub stored_playlists: Arc<Mutex<Vec<StoredPlaylist>>>,

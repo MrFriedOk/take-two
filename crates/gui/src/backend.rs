@@ -8,10 +8,7 @@ use std::{
 
 use mpd::{
     idle::Idle,
-    mpd::{
-        Command::{self, GetPlaylists},
-        Event, Mpd,
-    },
+    mpd::{Event, Mpd},
     song::Track,
     stream::Stream,
 };
