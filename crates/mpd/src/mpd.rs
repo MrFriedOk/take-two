@@ -65,6 +65,7 @@ pub enum Command<'a> {
         case_sensitive: bool,
         name: Option<&'a str>,
     },
+    GetPlaylists,
 }
 
 pub struct Window {
@@ -214,6 +215,16 @@ impl<'a> Mpd<'a> {
         let command = format!("{COMMAND} {arg}");
 
         self.stream.command(&command, &self.addr).await?;
+
+        Ok(())
+    }
+
+    pub async fn stored_playlists(&mut self) -> std::io::Result<()> {
+        static COMMAND: &str = "listplaylists";
+
+        let lines = self.stream.command(COMMAND, &self.addr).await?;
+
+        println!("{lines:?}");
 
         Ok(())
     }
