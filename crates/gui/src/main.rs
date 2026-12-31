@@ -48,21 +48,17 @@ async fn init_idle(tx: Sender<Event>, addr: &str) {
     idle.listen(addr).await.expect("you shouldn't break");
 }
 
-fn get_icon(icon: Arc<IconData>) -> std::io::Result<()> {
-
-    Ok(())
-}
+fn get_icon(icon: Arc<IconData>) {}
 
 fn main() -> eframe::Result {
     static ADDR: &str = "127.0.0.1:6600";
 
     let icon = Arc::new(IconData::default());
+    let icon_cloned = Arc::clone(&icon);
 
     let icon_thread = Builder::new().name(String::from("icon-builder"));
 
-    icon_thread.spawn(move || std::io::Result<()> {
-        get_icon()
-    });
+    icon_thread.spawn(move || get_icon(icon_cloned));
 
     let viewport = ViewportBuilder {
         title: Some(String::from("take-two")),
