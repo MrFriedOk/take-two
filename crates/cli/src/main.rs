@@ -1,6 +1,6 @@
 use std::{error::Error, io::BufRead};
 
-use clap::{Arg, Parser, Subcommand, ValueEnumm};
+use clap::{Arg, Parser, Subcommand, ValueEnum};
 
 use mpd::mpd::WindowError;
 use mpd::stream::Stream;
