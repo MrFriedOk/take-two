@@ -2,6 +2,7 @@ use std::{error::Error, io::BufRead};
 
 use clap::{Arg, Parser, Subcommand, ValueEnum};
 
+use mpd::mpd::WindowError;
 use mpd::stream::Stream;
 use mpd::{mpd::Mpd, picture::PictureError};
 use std::io::{self, Write, stdin};
@@ -76,6 +77,12 @@ enum Command {
 struct Window {
     start: usize,
     end: usize,
+}
+
+impl Window {
+    fn to_lib(&self) -> Result<mpd::mpd::Window, WindowError> {
+        mpd::mpd::Window::new(self.start, self.end)
+    }
 }
 
 //const BAD: &str = "bad input!";
@@ -249,7 +256,7 @@ async fn main() -> std::io::Result<()> {
                 position = None
             }
 
-            mpd.delete(None, position, window);
+            mpd.delete(None, position, window.map(|window| window.to_lib()));
 
             String::from("")
         }
