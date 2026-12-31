@@ -4,8 +4,11 @@ use crate::song::{Song, SongError};
 
 #[derive(Serialize)]
 pub struct Playlist {
+    songs: Vec<Song>,
+}
+
+pub struct StoredPlaylist {
     name: Box<str>,
-    songs: Option<Vec<Song>>,
 }
 
 #[derive(Debug)]
@@ -21,7 +24,7 @@ impl Into<std::io::Error> for PlaylistError {
 }
 
 impl Playlist {
-    fn from_list(list: &Vec<Vec<(String, String)>>) -> Result<Self, PlaylistError> {
+    pub fn from_list(list: &Vec<Vec<(String, String)>>) -> Result<Self, PlaylistError> {
         let mut songs = Vec::new();
         let results = list
             .iter()
@@ -42,5 +45,23 @@ impl Playlist {
     pub fn json(&self) -> serde_json::Result<String> {
         let pretty = json!(&self);
         to_string(&pretty)
+    }
+}
+
+impl StoredPlaylist {
+    pub fn from_pairs(pairs: &Vec<(String, String)>) -> Option<Self> {
+        let get = |key: &str| -> Option<String> {
+            let line = pairs.iter().find(|pair| pair.0 == key);
+
+            line.map(|pair| pair.1.clone())
+        };
+
+        let Some(name) = get("playlist") else {
+            return None;
+        };
+
+        Some(Self {
+            name: name.into_boxed_str(),
+        })
     }
 }
