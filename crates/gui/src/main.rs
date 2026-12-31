@@ -17,10 +17,25 @@ use gui::TakeTwo;
 use mpd::{
     idle::{Idle, MIXER, OUTPUT, PLAYLIST},
     mpd::{Command, Event},
+    playlist::StoredPlaylist,
     song::Track,
 };
 
 use crate::backend::{Backend, IdleBackend};
+
+pub struct Library {
+    pub tracks: Arc<Mutex<Vec<Track>>>,
+    pub stored_playlists: Arc<Mutex<Vec<StoredPlaylist>>>,
+}
+
+impl Library {
+    pub fn new() -> Self {
+        Self {
+            tracks: Arc::new(Mutex::new(Vec::new())),
+            stored_playlists: Arc::new(Mutex::new(Vec::new())),
+        }
+    }
+}
 
 #[tokio::main]
 async fn init_idle(tx: Sender<Event>, addr: &str) {
@@ -47,7 +62,7 @@ fn main() -> eframe::Result {
 
     let mutex = Mutex::new(destination);
 
-    let tracks = Arc::new(mutex);
+    let library = Library::new();
 
     let idle_thread = Builder::new().name(String::from("idle"));
 
@@ -58,7 +73,7 @@ fn main() -> eframe::Result {
         })
         .expect("no");
 
-    let mut backend = Backend::new(Arc::clone(&tracks), tx_e, rx_c);
+    let mut backend = Backend::new(Arc::clone(&library.tracks), tx_e, rx_c);
 
     let backend_thread = Builder::new().name(String::from("backend"));
 
@@ -75,7 +90,7 @@ fn main() -> eframe::Result {
         Box::new(|context| {
             install_image_loaders(&context.egui_ctx);
 
-            let app = TakeTwo::new(tracks, tx_c, rx_e);
+            let app = TakeTwo::new(library, tx_c, rx_e);
 
             let boxed = Box::new(app);
 

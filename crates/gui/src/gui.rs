@@ -19,6 +19,8 @@ use mpd::{
     stream::Stream,
 };
 
+use crate::Library;
+
 struct Rgb(u8, u8, u8);
 
 impl Rgb {
@@ -35,20 +37,6 @@ pub enum Screen {
     Search,
 }
 
-pub struct Library {
-    tracks: Arc<Mutex<Vec<Track>>>,
-    stored_playlists: Arc<Mutex<Vec<StoredPlaylist>>>,
-}
-
-impl Library {
-    pub fn new() -> Self {
-        Self {
-            tracks: Arc::new(Mutex::new(Vec::new())),
-            stored_playlists: Arc::new(Mutex::new(Vec::new())),
-        }
-    }
-}
-
 pub struct TakeTwo<'a> {
     dark: bool,
     panel: Rgb,
@@ -60,7 +48,7 @@ pub struct TakeTwo<'a> {
 }
 
 impl<'a> TakeTwo<'a> {
-    pub fn new(tx: Sender<Command<'a>>, rx: Receiver<Event>) -> Self {
+    pub fn new(library: Library, tx: Sender<Command<'a>>, rx: Receiver<Event>) -> Self {
         Self {
             dark: true,
             status: None,
@@ -68,7 +56,7 @@ impl<'a> TakeTwo<'a> {
             tx,
             rx,
             screen: Screen::Home,
-            library: Library::new(),
+            library,
         }
     }
     fn style(&self, context: &Context) {
