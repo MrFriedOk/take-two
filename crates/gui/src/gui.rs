@@ -30,6 +30,8 @@ impl Rgb {
 pub enum Screen {
     Home,
     Queue,
+    Playlists,
+    Search,
 }
 
 pub struct TakeTwo<'a> {
@@ -93,7 +95,7 @@ impl<'a> TakeTwo<'a> {
                         ui.horizontal(|ui| {
                             ui.label(&track.file);
                         });
-                        println!("image would be here, enjoy this spam instead");
+                        //println!("image would be here, enjoy this spam instead");
                     })
                 });
             }
@@ -140,11 +142,15 @@ impl<'a> TakeTwo<'a> {
         });
     }
 
-    fn home(&mut self, ui: &mut Ui) {
+    fn home_screen(&mut self, ui: &mut Ui) {
         self.list(ui);
     }
 
-    fn queue(&mut self, ui: &mut Ui) {}
+    fn queue_screen(&mut self, ui: &mut Ui) {}
+
+    fn playlists_screen(&mut self, ui: &mut Ui) {}
+
+    fn search_screen(&mut self, ui: &mut Ui) {}
 
     fn navigation(&mut self, ui: &mut Ui) {
         Panel::left("navigation").show(ui, |ui| {
@@ -154,7 +160,7 @@ impl<'a> TakeTwo<'a> {
     }
 }
 
-impl eframe::App for TakeTwo {
+impl<'a> eframe::App for TakeTwo<'a> {
     fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
         self.update().expect("update hopefully");
         self.style(ui.ctx());
@@ -166,8 +172,10 @@ impl eframe::App for TakeTwo {
         CentralPanel::default().show(ui, |ui| {
             //ui.heading("take-two");
             match self.screen {
-                Screen::Home => self.home(ui),
-                Screen::Queue => self.queue(ui),
+                Screen::Home => self.home_screen(ui),
+                Screen::Queue => self.queue_screen(ui),
+                Screen::Playlists => self.playlists_screen(ui),
+                Screen::Search => self.search_screen(ui),
             }
         });
 

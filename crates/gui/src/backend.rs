@@ -115,8 +115,8 @@ impl<'a> Backend<'a> {
                     case_sensitive,
                     position,
                     name,
-                } => mpd
-                    .search(
+                } => {
+                    mpd.search(
                         &value,
                         filter,
                         position,
@@ -127,7 +127,8 @@ impl<'a> Backend<'a> {
                         name,
                     )
                     .await
-                    .map_err(|_| std::io::Error::other("blah blah blah"))?,
+                    .map_err(|_| std::io::Error::other("blah blah blah"))?;
+                }
             };
         }
 
