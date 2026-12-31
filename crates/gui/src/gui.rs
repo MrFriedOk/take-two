@@ -59,7 +59,7 @@ impl<'a> TakeTwo<'a> {
             tx,
             rx,
             screen: Screen::Home,
-            stored_playlists: Vec::new(),
+            stored_playlists: Arc::new(Mutex::new(Vec::new())),
         }
     }
     fn style(&self, context: &Context) {
@@ -157,6 +157,7 @@ impl<'a> TakeTwo<'a> {
             self.tx.send(Command::GetPlaylists {
                 list: Arc::clone(&self.stored_playlists),
             });
+            ui.label("loading");
         };
     }
 
