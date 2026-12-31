@@ -67,6 +67,10 @@ impl Window {
         };
         Ok(Self { start, end })
     }
+
+    pub fn string(&self) -> String {
+        format!("{}:{}",self.start,self.end)
+    }
 }
 
 pub enum Event {
@@ -340,7 +344,7 @@ impl<'a> Mpd<'a> {
 
         let window = match window {
             None => "",
-            Some(window) => &format!(" {}:{}", window.start, window.end),
+            Some(window) => &window.string(),
         };
 
         let mut command = format!("{command}{add}{pl}");
