@@ -1,6 +1,6 @@
 use std::{error::Error, io::BufRead};
 
-use clap::{Arg, Parser, Subcommand, ValueEnum};
+use clap::{Arg, Parser, Subcommand, ValueEnumm};
 
 use mpd::mpd::WindowError;
 use mpd::stream::Stream;
@@ -65,15 +65,15 @@ enum Command {
         config: ConfigKind,
     },
     Delete {
-        position: Option<usize>
-        window: Option<Window>,
+        position: Option<usize>,
+        start: Option<usize>,
+        end: Option<usize>,
     },
     DeleteId {
         id: usize,
     },
 }
 
-#[derive(Clone)]
 struct Window {
     start: usize,
     end: usize,
@@ -248,26 +248,47 @@ async fn main() -> std::io::Result<()> {
 
             pretty.join(" ")
         }
-        Command::Delete {window, position } => {
+        Command::Delete {
+            position,
+            start,
+            end,
+        } => {
+            let (mut position) = (position);
 
-            let (position,mut window) = (position,window);
+            if start.is_some() && end.is_none() {
+                return Err(std::io::Error::other("bad input"));
+            };
+
+            if end.is_some() && start.is_none() {
+                return Err(std::io::Error::other("bad input"));
+            };
+
+            let window = if end.is_some() && start.is_some() {
+                Some(Window {
+                    start: start.unwrap(),
+                    end: end.unwrap(),
+                })
+            } else {
+                None
+            };
 
             if window.is_some() && position.is_some() {
                 position = None
-            }
+            };
 
             let window = window.map(|window| {
-                let Ok(window) = window.to_lib() else {return Err(std::io::Error::other("hi"))};
+                let Ok(window) = window.to_lib() else {
+                    panic!()
+                };
                 window
             });
-
 
             mpd.delete(None, position, window);
 
             String::from("")
         }
-        Command::DeleteId { id} => {
-            mpd.delete(Some(id),None,None);
+        Command::DeleteId { id } => {
+            mpd.delete(Some(id), None, None);
 
             String::from("")
         }
