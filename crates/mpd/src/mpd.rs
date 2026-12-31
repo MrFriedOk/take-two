@@ -42,12 +42,13 @@ pub enum Command<'a> {
     Status,
     Play(Option<usize>),
     Image(Box<str>),
-    Add(Box<str>, Option<u64>),
+    Add(Box<str>, Option<usize>),
     Seek(f64, bool),
     Search {
+        value: String,
         filter: Filter<'a>,
         sort: Option<char>,
-        window: (u64, u64),
+        window: Window,
     },
 }
 
@@ -77,7 +78,7 @@ pub enum Event {
     Status(Status),
     Idle(IdleEvent),
     Image(Picture),
-    Add(u64),
+    Add(usize),
     Search(Track),
 }
 
@@ -218,7 +219,7 @@ impl<'a> Mpd<'a> {
         }
     }
 
-    pub async fn add(&mut self, uri: &str, position: Option<usize>) -> std::io::Result<u64> {
+    pub async fn add(&mut self, uri: &str, position: Option<usize>) -> std::io::Result<usize> {
         static COMMAND: &str = "add";
         let position = position.unwrap_or_default();
 
@@ -233,7 +234,7 @@ impl<'a> Mpd<'a> {
         if let Some(id) = lines.first() {
             Ok(id
                 .1
-                .parse::<u64>()
+                .parse::<usize>()
                 .map_err(|error| std::io::Error::other(error))?)
         } else {
             Err(std::io::Error::other("how did this even happen?"))

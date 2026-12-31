@@ -114,7 +114,10 @@ impl<'a> TakeTwo<'a> {
                         IdleEvent::Playlist => println!("playlist popup"),
                     },
                     Event::Image(picture) => println!("give image to track"),
-                    Event::Add(id)
+                    Event::Add(id) => {
+                        println!("add song to position")
+                    }
+                    Event::Search(track) => println!("update search results?"),
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => break,

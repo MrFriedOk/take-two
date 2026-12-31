@@ -82,7 +82,27 @@ impl<'a> Backend<'a> {
                     }
                 }
                 Command::Seek(interval, increase) => {
-                    mpd.seek(interval, increase).await?;
+                    mpd.seek(interval, increase)
+                        .await
+                        .map_err(|_| std::io::Error::other("i should do real error handling"))?;
+                }
+                Command::Search {
+                    value,
+                    filter,
+                    sort,
+                    window,
+                } => {
+                    mpd.search(
+                        &value,
+                        filter,
+                        position,
+                        window,
+                        case_sensitive,
+                        add,
+                        addpl,
+                        name,
+                    )
+                    .await?
                 }
             }
         }
