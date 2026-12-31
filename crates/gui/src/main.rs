@@ -11,7 +11,6 @@ use eframe::{NativeOptions, run_native};
 use egui_extras::install_image_loaders;
 
 mod backend;
-pub mod gui;
 
 use gui::TakeTwo;
 use mpd::{

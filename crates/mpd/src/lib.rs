@@ -1,6 +1,7 @@
 pub mod config;
 pub mod filter;
 pub mod idle;
+pub mod io;
 pub mod mpd;
 pub mod picture;
 pub mod playlist;
