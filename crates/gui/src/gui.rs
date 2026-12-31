@@ -167,6 +167,8 @@ impl<'a> TakeTwo<'a> {
         Panel::left("navigation").show(ui, |ui| {
             ui.selectable_value(&mut self.screen, Screen::Home, "home");
             ui.selectable_value(&mut self.screen, Screen::Queue, "queue");
+            ui.selectable_value(&mut self.screen, Screen::Playlists, "playlists");
+            ui.selectable_value(&mut self.screen, Screen::Search, "search");
         });
     }
 }

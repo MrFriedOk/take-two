@@ -224,10 +224,11 @@ impl<'a> Mpd<'a> {
 
     pub async fn stored_playlists(&mut self) -> std::io::Result<Vec<Playlist>> {
         static COMMAND: &str = "listplaylists";
+        static SEPERATOR: &str = "Last-Modified";
 
         let lines = self
             .stream
-            .command_seperated(COMMAND, &self.addr, "id")
+            .command_seperated(COMMAND, &self.addr, SEPERATOR)
             .await?;
 
         println!("{lines:?}");
