@@ -12,7 +12,7 @@ use egui::{
     Visuals, include_image,
 };
 use mpd::{
-    mpd::{Command, Event, IdleEvent, Mpd},
+    mpd::{Command, Event, IdleEvent, Mpd, Playlist},
     song::{Song, Track},
     status::Status,
     stream::Stream,
@@ -42,6 +42,7 @@ pub struct TakeTwo<'a> {
     tx: Sender<Command<'a>>,
     rx: Receiver<Event>,
     screen: Screen,
+    stored_playlists: Arc<Mutex<Vec<Playlist>>>,
 }
 
 impl<'a> TakeTwo<'a> {
@@ -58,6 +59,7 @@ impl<'a> TakeTwo<'a> {
             tx,
             rx,
             screen: Screen::Home,
+            stored_playlists: Vec::new(),
         }
     }
     fn style(&self, context: &Context) {
@@ -148,7 +150,15 @@ impl<'a> TakeTwo<'a> {
 
     fn queue_screen(&mut self, ui: &mut Ui) {}
 
-    fn playlists_screen(&mut self, ui: &mut Ui) {}
+    fn playlists_screen(&mut self, ui: &mut Ui) {
+        let stored = self.stored_playlists.lock().expect("lock mutex");
+
+        if stored.is_empty() {
+            self.tx.send(Command::GetPlaylists {
+                list: Arc::clone(&self.stored_playlists),
+            });
+        };
+    }
 
     fn search_screen(&mut self, ui: &mut Ui) {}
 

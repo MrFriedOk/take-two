@@ -1,5 +1,6 @@
 use std::fmt::{Display, Formatter};
 use std::num::ParseIntError;
+use std::sync::{Arc, Mutex};
 
 use serde::Serialize;
 use serde_json::{json, to_string};
@@ -65,7 +66,9 @@ pub enum Command<'a> {
         case_sensitive: bool,
         name: Option<&'a str>,
     },
-    GetPlaylists,
+    GetPlaylists {
+        list: Arc<Mutex<Vec<Playlist>>>,
+    },
 }
 
 pub struct Window {

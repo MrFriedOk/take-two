@@ -8,7 +8,10 @@ use std::{
 
 use mpd::{
     idle::Idle,
-    mpd::{Command, Event, Mpd},
+    mpd::{
+        Command::{self, GetPlaylists},
+        Event, Mpd,
+    },
     song::Track,
     stream::Stream,
 };
@@ -129,6 +132,7 @@ impl<'a> Backend<'a> {
                     .await
                     .map_err(|_| std::io::Error::other("blah blah blah"))?;
                 }
+                Command::GetPlaylists { list } => {}
             };
         }
 
