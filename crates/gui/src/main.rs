@@ -16,12 +16,13 @@ pub mod gui;
 use gui::TakeTwo;
 use mpd::{
     idle::{Idle, MIXER, OUTPUT, PLAYLIST},
-    mpd::{Command, Event},
     playlist::StoredPlaylist,
     song::Track,
 };
 
 use crate::backend::{Backend, IdleBackend};
+
+pub mod io;
 
 pub struct Library {
     pub tracks: Arc<Mutex<Vec<Track>>>,
