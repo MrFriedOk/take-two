@@ -1,4 +1,6 @@
 use std::{
+    fmt::Formatter,
+    intrinsics::va_arg,
     path::Path,
     sync::{
         Arc, Mutex,
@@ -50,6 +52,21 @@ struct Volume {
     previous: Option<u8>,
 }
 
+impl Display for Volume {
+    fn fmt(&self, formatter: &mut Formatter) -> Result<(), std::fmt::Error> {
+        let write = |key: &str, value: &str| writeln!(formatter, "{key}: {value}");
+
+        let current = match self.current {
+            Some(volume) => &*volume.to_string(),
+            None => "none",
+        };
+        let previous = match self.previous {
+            Some(volume) => &*volume.to_string(),
+            None => "none",
+        };
+    }
+}
+
 struct Stats {
     volume: Volume,
     state: State,
@@ -60,6 +77,7 @@ struct Stats {
 
 impl Volume {
     fn update(&mut self, current: Option<u8>) {
+        println!("{}", self);
         self.previous = self.current;
         self.current = current;
     }
@@ -113,7 +131,6 @@ impl Stats {
     }
 
     fn update_all(&mut self, status: Status) {
-        println!("{}", status.state);
         self.state = status.state;
         self.volume.update(status.volume);
         self.duration = status.duration;
