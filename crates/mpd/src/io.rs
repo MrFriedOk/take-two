@@ -14,6 +14,7 @@ pub enum Event {
     Image(Picture),
     Add(usize),
     Search(Option<Track>),
+    Error(crate::mpd::Error),
 }
 
 pub enum IdleEvent {
@@ -51,6 +52,7 @@ pub enum Command<'a> {
     GetTracks {
         list: Arc<Mutex<Vec<Track>>>,
     },
+    Volume(u8),
 }
 
 impl Display for Event {
@@ -76,6 +78,7 @@ impl Display for Event {
                     write(Some(String::from("Playlist updated")))
                 }
             }
+            Event::Error(error) => write(Some(String::from("Received error from thread"))),
         }
     }
 }

@@ -8,7 +8,8 @@ use std::{
 
 use eframe::Frame;
 use egui::{
-    CentralPanel, Color32, Context, Image, ImageSource, Panel, Popup, ScrollArea, Slider, TextStyle, Ui, Visuals, include_image,
+    CentralPanel, Color32, Context, Image, ImageSource, Panel, Popup, ScrollArea, Slider,
+    TextStyle, Ui, Visuals, include_image,
 };
 use mpd::{
     io::{Command, Event, IdleEvent},
@@ -64,7 +65,7 @@ impl Volume {
     }
 
     fn empty() -> Self {
-        Self{
+        Self {
             current: None,
             previous: None,
         }
@@ -118,8 +119,15 @@ impl Stats {
         self.position = status.elapsed;
     }
 
-    fn update_check(&mut self) {
-        if self.volume
+    fn update_check(&mut self, tx: &Sender<Command>) {
+        if self.volume.current != self.volume.previous {
+            if let Some(new) = self.volume.current {
+                match tx.send(Command::Volume(new)) {
+                    Ok(()) => (),
+                    Err(error) => eprintln!("{error}"),
+                }
+            };
+        }
     }
 }
 
@@ -214,6 +222,7 @@ impl<'a> TakeTwo<'a> {
                         println!("add song to position")
                     }
                     Event::Search(track) => println!("update search results?"),
+                    Event::Error(error) => println!("let user know an error happened"),
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => break,
