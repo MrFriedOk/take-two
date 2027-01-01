@@ -401,11 +401,14 @@ impl<'a> Mpd<'a> {
 
     pub async fn volume(
         &mut self,
-        interval: u8,
+        interval: Option<u8>,
         increase: bool,
         set: bool,
         volume: Option<u8>,
     ) -> Result<Option<String>, Error> {
+        if set && increase {
+            return Err(Error::BadInput);
+        }
         if set && volume.is_some() {
             let volume = volume.unwrap();
             static COMMAND: &str = "setvol";
@@ -424,6 +427,10 @@ impl<'a> Mpd<'a> {
         };
 
         if volume.is_some() || set {
+            return Err(Error::BadInput);
+        };
+
+        let Some(interval) = interval else {
             return Err(Error::BadInput);
         };
 
