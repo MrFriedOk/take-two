@@ -47,7 +47,7 @@ pub struct Style {
 
 struct Stats {
     volume: Option<u8>,
-    state: Option<State>,
+    state: State,
     now_playing: Option<String>,
     duration: Option<f32>,
     position: Option<f32>,
@@ -70,7 +70,7 @@ impl Stats {
         };
         Self {
             volume: status.volume,
-            state: Some(status.state),
+            state: status.state,
             now_playing: None,
             duration: status.duration,
             position: status.elapsed,
@@ -80,11 +80,18 @@ impl Stats {
     fn empty() -> Self {
         Self {
             volume: None,
-            state: None,
+            state: State::Stop,
             now_playing: None,
             duration: None,
             position: None,
         }
+    }
+
+    fn update(&mut self, status: Status) {
+        self.state = status.state;
+        self.volume = status.volume;
+        self.duration = status.duration;
+        self.position = status.elapsed;
     }
 }
 
