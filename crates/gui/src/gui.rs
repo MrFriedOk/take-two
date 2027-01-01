@@ -8,8 +8,7 @@ use std::{
 
 use eframe::Frame;
 use egui::{
-    CentralPanel, Color32, Context, Image, ImageSource, Panel, Popup, ScrollArea, Slider,
-    TextStyle, Ui, Visuals, include_image,
+    CentralPanel, Color32, Context, Image, ImageSource, Panel, Popup, ScrollArea, Slider, TextStyle, Ui, Visuals, include_image,
 };
 use mpd::{
     io::{Command, Event, IdleEvent},
@@ -58,6 +57,20 @@ struct Stats {
     position: Option<f32>,
 }
 
+impl Volume {
+    fn update(&mut self, current: Option<u8>) {
+        self.previous = self.current;
+        self.current = current;
+    }
+
+    fn empty() -> Self {
+        Self{
+            current: None,
+            previous: None,
+        }
+    }
+}
+
 impl Stats {
     fn new(tx: &Sender<Command>, rx: &Receiver<Event>) -> Self {
         let status = match tx.send(Command::Status) {
@@ -90,7 +103,7 @@ impl Stats {
 
     fn empty() -> Self {
         Self {
-            volume: None,
+            volume: Volume::empty(),
             state: State::Stop,
             now_playing: None,
             duration: None,
@@ -100,7 +113,7 @@ impl Stats {
 
     fn update_all(&mut self, status: Status) {
         self.state = status.state;
-        self.volume = status.volume;
+        self.volume.update(status.volume);
         self.duration = status.duration;
         self.position = status.elapsed;
     }
