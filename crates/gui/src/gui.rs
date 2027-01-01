@@ -79,7 +79,6 @@ struct Stats {
 
 impl Volume {
     fn update(&mut self, current: Option<u8>) {
-        println!("{}", self);
         self.previous = self.current;
         self.current = current;
     }
@@ -110,7 +109,7 @@ impl Stats {
 
         let volume = Volume {
             current: status.volume,
-            previous: None,
+            previous: status.volume,
         };
 
         Self {
@@ -140,11 +139,11 @@ impl Stats {
     }
 
     fn update_check(&mut self, tx: &Sender<Command>) {
+        println!("{}", self.volume);
         if self.volume.current != self.volume.previous {
             if let Some(new) = self.volume.current {
-                match tx.send(Command::Volume(new)) {
-                    Ok(()) => (),
-                    Err(error) => eprintln!("{error}"),
+                if let Err(error) = tx.send(Command::Volume(new)) {
+                    eprintln!("{error}")
                 }
             };
         }
