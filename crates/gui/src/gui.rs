@@ -222,6 +222,7 @@ impl<'a> TakeTwo<'a> {
                         println!("add song to position")
                     }
                     Event::Search(track) => println!("update search results?"),
+                    Event::State => self.tx.send(Command::Status)?,
                     Event::Error(error) => println!("let user know an error happened"),
                 },
                 Err(error) => match error {

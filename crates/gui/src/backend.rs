@@ -149,6 +149,10 @@ impl<'a> Backend<'a> {
                     .toggle()
                     .await
                     .map_err(|_| std::io::Error::other("toggle"))?,
+                Command::Stop => mpd
+                    .stop()
+                    .await
+                    .map_err(|_| std::io::Error::other("stop"))?,
             };
         }
 

@@ -10,6 +10,7 @@ use crate::{
 
 pub enum Event {
     Status(Status),
+    State,
     Idle(IdleEvent),
     Image(Picture),
     Add(usize),
@@ -26,6 +27,7 @@ pub enum IdleEvent {
 pub enum Command<'a> {
     Status,
     Play(Option<usize>),
+    Stop,
     Image(Box<str>),
     Add(Box<str>, Option<usize>),
     Seek(f64, bool),
