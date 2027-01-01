@@ -66,21 +66,18 @@ impl<'a> Backend<'a> {
                 }
                 Command::Play(option) => {
                     mpd.play(option).await?;
+                    self.send_event(Event::State);
                 }
                 Command::Image(yuri) => {
                     let picture = mpd
                         .picture(&yuri.to_string(), None)
                         .await
                         .expect("get picture");
-                    if let Err(error) = self.tx.send(Event::Image(picture)) {
-                        eprintln!("{}", error.0);
-                    }
+
+                    self.send_event(Event::Image(picture));
                 }
                 Command::Add(yuri, position) => {
                     let lines = mpd.add(&yuri, position).await.expect("add song");
-                    if let Err(error) = self.tx.send(Event::Add(lines)) {
-                        eprintln!("{}", error.0);
-                    }
                 }
                 Command::Seek(interval, increase) => {
                     mpd.seek(interval, increase)
@@ -145,14 +142,18 @@ impl<'a> Backend<'a> {
                         .await
                         .map_err(|_| std::io::Error::other("well i was doing pretty good"))?;
                 }
-                Command::Toggle => mpd
-                    .toggle()
-                    .await
-                    .map_err(|_| std::io::Error::other("toggle"))?,
-                Command::Stop => mpd
-                    .stop()
-                    .await
-                    .map_err(|_| std::io::Error::other("stop"))?,
+                Command::Toggle => {
+                    mpd.toggle()
+                        .await
+                        .map_err(|_| std::io::Error::other("toggle"))?;
+                    self.send_event(Event::State);
+                }
+                Command::Stop => {
+                    mpd.stop()
+                        .await
+                        .map_err(|_| std::io::Error::other("stop"))?;
+                    self.send_event(Event::State);
+                }
             };
         }
 
@@ -169,5 +170,11 @@ impl<'a> Backend<'a> {
         }
 
         Ok(())
+    }
+
+    fn send_event(&self, event: Event) {
+        if let Err(error) = self.tx.send(event) {
+            eprintln!("{}", error.0);
+        }
     }
 }
