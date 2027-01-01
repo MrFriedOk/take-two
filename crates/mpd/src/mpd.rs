@@ -45,6 +45,8 @@ pub enum StatusError {
 
 pub enum VolError {
     NoPlaying,
+    OutOfBounds,
+    Io(std::io::Error),
 }
 
 impl From<std::io::Error> for Error {
@@ -55,6 +57,7 @@ impl From<std::io::Error> for Error {
 
 pub enum Error {
     NoPlaying,
+    VolError(VolError),
     Io(std::io::Error),
     BadInput,
 }
@@ -397,7 +400,17 @@ impl<'a> Mpd<'a> {
         Ok(result)
     }
 
-    pub async fn volume(&mut self, interval: u8, increase: bool) -> Result<String, String> {
+    pub async fn volume(
+        &mut self,
+        interval: u8,
+        increase: bool,
+        set: bool,
+        volume: Option<u8>,
+    ) -> Result<Option<String>, Error> {
+        if set && volume.is_some() {
+            static COMMAND: &str = "setvol";
+        }
+
         static COMMAND: &str = "volume";
 
         let delta = {
