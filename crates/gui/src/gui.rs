@@ -16,7 +16,7 @@ use mpd::{
     mpd::Mpd,
     playlist::StoredPlaylist,
     song::{Song, Track},
-    status::Status,
+    status::{State, Status},
     stream::Stream,
 };
 
@@ -47,7 +47,8 @@ pub struct Style {
 
 struct Stats {
     volume: Option<u8>,
-    playing: Option<String>,
+    state: Option<State>,
+    now_playing: Option<String>,
 }
 
 impl Stats {
@@ -62,16 +63,24 @@ impl Stats {
             },
             Err(_) => None,
         };
+        let Some(status) = status else {
+            return Self {
+                volume: None,
+                state: None,
+                now_playing: None,
+            };
+        };
         Self {
-            volume: ,
-            playing: None,
+            volume: status.volume,
+            state: Some(status.state),
+            now_playing: None,
         }
     }
 }
 
 pub struct TakeTwo<'a> {
     style: Style,
-    status: Option<Status>,
+    status: Status,
     tx: Sender<Command<'a>>,
     rx: Receiver<Event>,
     screen: Screen,
@@ -87,7 +96,7 @@ impl<'a> TakeTwo<'a> {
         };
         let stats = Stats::new(&tx, &rx);
         Self {
-            status: None,
+            status,
             tx,
             rx,
             screen: Screen::Home,

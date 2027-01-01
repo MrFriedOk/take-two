@@ -12,7 +12,7 @@ pub enum State {
 pub struct Status {
     pub elapsed: Option<f32>,
     pub duration: Option<f32>,
-    pub volume: Option<u32>,
+    pub volume: Option<u8>,
     pub state: State,
 }
 
