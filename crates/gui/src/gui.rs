@@ -50,6 +50,25 @@ struct Stats {
     playing: Option<String>,
 }
 
+impl Stats {
+    fn new(tx: &Sender<Command>, rx: &Receiver<Event>) -> Self {
+        let status = match tx.send(Command::Status) {
+            Ok(()) => match rx.recv() {
+                Ok(event) => match event {
+                    Event::Status(status) => Some(status),
+                    _ => None,
+                },
+                Err(_) => None,
+            },
+            Err(_) => None,
+        };
+        Self {
+            volume: ,
+            playing: None,
+        }
+    }
+}
+
 pub struct TakeTwo<'a> {
     style: Style,
     status: Option<Status>,
@@ -66,6 +85,7 @@ impl<'a> TakeTwo<'a> {
             dark: true,
             panel: Rgb(10, 10, 10),
         };
+        let stats = Stats::new(&tx, &rx);
         Self {
             status: None,
             tx,
