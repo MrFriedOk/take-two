@@ -52,9 +52,9 @@ struct Volume {
     previous: Option<u8>,
 }
 
-impl Display for Volume {
+impl std::fmt::Display for Volume {
     fn fmt(&self, formatter: &mut Formatter) -> Result<(), std::fmt::Error> {
-        let write = |key: &str, value: &str| writeln!(formatter, "{key}: {value}");
+        let mut write = |key: &str, value: &str| writeln!(formatter, "{key}: {value}");
 
         let current = match self.current {
             Some(volume) => &*volume.to_string(),
@@ -64,6 +64,9 @@ impl Display for Volume {
             Some(volume) => &*volume.to_string(),
             None => "none",
         };
+
+        write("current", current)?;
+        write("previous", previous)
     }
 }
 
