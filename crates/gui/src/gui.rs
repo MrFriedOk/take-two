@@ -45,8 +45,13 @@ pub struct Style {
     panel: Rgb,
 }
 
+struct Volume {
+    current: Option<u8>,
+    previous: Option<u8>,
+}
+
 struct Stats {
-    volume: Option<u8>,
+    volume: Volume,
     state: State,
     now_playing: Option<String>,
     duration: Option<f32>,
@@ -68,8 +73,14 @@ impl Stats {
         let Some(status) = status else {
             return Self::empty();
         };
+
+        let volume = Volume {
+            current: status.volume,
+            previous: None,
+        };
+
         Self {
-            volume: status.volume,
+            volume,
             state: status.state,
             now_playing: None,
             duration: status.duration,
@@ -87,11 +98,15 @@ impl Stats {
         }
     }
 
-    fn update(&mut self, status: Status) {
+    fn update_all(&mut self, status: Status) {
         self.state = status.state;
         self.volume = status.volume;
         self.duration = status.duration;
         self.position = status.elapsed;
+    }
+
+    fn update_check(&mut self) {
+        if self.volume
     }
 }
 
@@ -174,7 +189,7 @@ impl<'a> TakeTwo<'a> {
                 Ok(event) => match event {
                     Event::Status(status) => {
                         println!("{}", status.json()?);
-                        self.stats.update(status);
+                        self.stats.update_all(status);
                     }
                     Event::Idle(idle_event) => match idle_event {
                         IdleEvent::Mixer => println!("volume popup"),
