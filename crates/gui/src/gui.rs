@@ -1,6 +1,5 @@
 use std::{
     fmt::Formatter,
-    intrinsics::va_arg,
     path::Path,
     sync::{
         Arc, Mutex,
@@ -226,6 +225,7 @@ impl<'a> TakeTwo<'a> {
     }
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.stats.update_check(&self.tx);
         loop {
             match self.rx.try_recv() {
                 Ok(event) => match event {
