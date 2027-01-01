@@ -241,8 +241,22 @@ impl<'a> TakeTwo<'a> {
                 if let Some(mut volume) = self.stats.volume.current {
                     ui.add(Slider::new(&mut volume, 0..=MAX_VOL).text("vol:"));
                 };
-                if ui.button("play").clicked() {
-                    self.tx.send(Command::Play(None));
+                match self.stats.state {
+                    State::Pause => {
+                        if ui.button("play").clicked() {
+                            self.tx.send(Command::Toggle);
+                        }
+                    }
+                    State::Stop => {
+                        if ui.button("play").clicked() {
+                            self.tx.send(Command::Play(None));
+                        }
+                    }
+                    State::Play => {
+                        if ui.button("pause").clicked() {
+                            self.tx.send(Command::Toggle);
+                        }
+                    }
                 }
             })
         });

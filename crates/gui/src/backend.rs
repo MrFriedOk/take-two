@@ -145,6 +145,10 @@ impl<'a> Backend<'a> {
                         .await
                         .map_err(|_| std::io::Error::other("well i was doing pretty good"))?;
                 }
+                Command::Toggle => mpd
+                    .toggle()
+                    .await
+                    .map_err(|_| std::io::Error::other("toggle"))?,
             };
         }
 

@@ -53,6 +53,7 @@ pub enum Command<'a> {
         list: Arc<Mutex<Vec<Track>>>,
     },
     Volume(u8),
+    Toggle,
 }
 
 impl Display for Event {
