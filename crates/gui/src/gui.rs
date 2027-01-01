@@ -22,6 +22,7 @@ use mpd::{
 
 use crate::Library;
 
+#[derive(Default)]
 struct Rgb(u8, u8, u8);
 
 impl Rgb {
@@ -38,9 +39,14 @@ pub enum Screen {
     Search,
 }
 
-pub struct TakeTwo<'a> {
+#[derive(Default)]
+pub struct Style {
     dark: bool,
     panel: Rgb,
+}
+
+pub struct TakeTwo<'a> {
+    style: Style,
     status: Option<Status>,
     tx: Sender<Command<'a>>,
     rx: Receiver<Event>,
@@ -50,20 +56,27 @@ pub struct TakeTwo<'a> {
 
 impl<'a> TakeTwo<'a> {
     pub fn new(library: Library, tx: Sender<Command<'a>>, rx: Receiver<Event>) -> Self {
-        Self {
+        let style = Style {
             dark: true,
-            status: None,
             panel: Rgb(10, 10, 10),
+        };
+        Self {
+            status: None,
             tx,
             rx,
             screen: Screen::Home,
             library,
+            style,
         }
     }
     fn style(&self, context: &Context) {
         context.set_visuals(Visuals {
-            dark_mode: self.dark,
-            panel_fill: Color32::from_rgb(self.panel.0, self.panel.1, self.panel.2),
+            dark_mode: self.style.dark,
+            panel_fill: Color32::from_rgb(
+                self.style.panel.0,
+                self.style.panel.1,
+                self.style.panel.2,
+            ),
             ..Default::default()
         });
     }
