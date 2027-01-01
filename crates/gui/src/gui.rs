@@ -20,6 +20,7 @@ use mpd::{
     status::{MAX_VOL, State, Status},
     stream::Stream,
 };
+use rpc::client::RpcStats;
 
 use crate::Library;
 
@@ -157,6 +158,7 @@ pub struct TakeTwo<'a> {
     screen: Screen,
     library: Library,
     stats: Stats,
+    rpc_stats: Option<RpcStats>,
 }
 
 impl<'a> TakeTwo<'a> {
@@ -166,6 +168,9 @@ impl<'a> TakeTwo<'a> {
             panel: Rgb(10, 10, 10),
         };
         let stats = Stats::new(&tx, &rx);
+
+        let rpc_stats = RpcStats::new(rpc::client::Activity {}).ok();
+
         Self {
             tx,
             rx,
@@ -173,6 +178,7 @@ impl<'a> TakeTwo<'a> {
             library,
             style,
             stats,
+            rpc_stats,
         }
     }
     fn style(&self, context: &Context) {

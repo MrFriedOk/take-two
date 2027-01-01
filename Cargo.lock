@@ -1550,6 +1550,7 @@ dependencies = [
  "egui",
  "egui_extras",
  "mpd",
+ "rpc",
  "tokio",
 ]
 
