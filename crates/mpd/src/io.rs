@@ -82,6 +82,7 @@ impl Display for Event {
                 }
             }
             Event::Error(error) => write(Some(String::from("Received error from thread"))),
+            Event::State => write(Some(String::from("State updated"))),
         }
     }
 }
