@@ -1,3 +1,5 @@
+use std::fmt::{Display, Formatter};
+
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
@@ -16,6 +18,19 @@ pub struct Status {
     pub duration: Option<f32>,
     pub volume: Option<u8>,
     pub state: State,
+}
+
+impl Display for State {
+    fn fmt(&self, formatter: &mut Formatter) -> Result<(), std::fmt::Error> {
+        let mut write = |value: &str| writeln!(formatter, "sate: {value}");
+        match self {
+            Self::Stop => write("stop"),
+            Self::Play => write("play"),
+            Self::Pause => write("pause"),
+        };
+
+        Ok(())
+    }
 }
 
 impl Status {

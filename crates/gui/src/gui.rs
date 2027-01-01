@@ -113,6 +113,7 @@ impl Stats {
     }
 
     fn update_all(&mut self, status: Status) {
+        println!("{}", status.state);
         self.state = status.state;
         self.volume.update(status.volume);
         self.duration = status.duration;
