@@ -79,6 +79,7 @@ fn main() -> eframe::Result {
     };
 
     let options = NativeOptions {
+        viewport,
         ..Default::default()
     };
 

@@ -8,8 +8,8 @@ use std::{
 
 use eframe::Frame;
 use egui::{
-    CentralPanel, Color32, Context, Image, ImageSource, Panel, Popup, ScrollArea, TextStyle, Ui,
-    Visuals, include_image,
+    CentralPanel, Color32, Context, Image, ImageSource, Panel, Popup, ScrollArea, Slider,
+    TextStyle, Ui, Visuals, include_image,
 };
 use mpd::{
     io::{Command, Event, IdleEvent},
@@ -45,6 +45,11 @@ pub struct Style {
     panel: Rgb,
 }
 
+struct Stats {
+    volume: Option<u8>,
+    playing: Option<String>,
+}
+
 pub struct TakeTwo<'a> {
     style: Style,
     status: Option<Status>,
@@ -52,6 +57,7 @@ pub struct TakeTwo<'a> {
     rx: Receiver<Event>,
     screen: Screen,
     library: Library,
+    stats: Stats,
 }
 
 impl<'a> TakeTwo<'a> {
@@ -150,6 +156,7 @@ impl<'a> TakeTwo<'a> {
     fn playback(&mut self, ui: &mut Ui) {
         Panel::bottom("playback").exact_size(75.).show(ui, |ui| {
             ui.horizontal(|ui| {
+                ui.add(Slider::new(value, range));
                 if ui.button("play").clicked() {
                     self.tx.send(Command::Play(None));
                 }
