@@ -10,7 +10,7 @@ use crate::filter::{Filter, FilterOption, Operator};
 use crate::picture::{Picture, PictureError};
 use crate::playlist::{Playlist, StoredPlaylist};
 use crate::song::{self, Song, SongError, Track};
-use crate::status::{State, Status};
+use crate::status::{MAX_VOL, State, Status};
 use crate::stream::Stream;
 use crate::tag::Tag;
 
@@ -407,7 +407,20 @@ impl<'a> Mpd<'a> {
         volume: Option<u8>,
     ) -> Result<Option<String>, Error> {
         if set && volume.is_some() {
+            let volume = volume.unwrap();
             static COMMAND: &str = "setvol";
+
+            if !(0..MAX_VOL).contains(&volume) {
+                return Err(Error::VolError(VolError::OutOfBounds));
+            }
+
+            let command = &format!("{COMMAND} {volume}");
+
+            self.stream.command(&command, &self.addr);
+        };
+
+        if set && volume.is_none() {
+            return Err(Error::BadInput);
         };
 
         if volume.is_some() || set {
