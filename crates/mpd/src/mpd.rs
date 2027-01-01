@@ -46,7 +46,6 @@ pub enum StatusError {
 pub enum VolError {
     NoPlaying,
     OutOfBounds,
-    Io(std::io::Error),
 }
 
 impl From<std::io::Error> for Error {
@@ -409,7 +408,11 @@ impl<'a> Mpd<'a> {
     ) -> Result<Option<String>, Error> {
         if set && volume.is_some() {
             static COMMAND: &str = "setvol";
-        }
+        };
+
+        if volume.is_some() || set {
+            return Err(Error::BadInput);
+        };
 
         static COMMAND: &str = "volume";
 
@@ -423,11 +426,9 @@ impl<'a> Mpd<'a> {
 
         let command = format!("{} {}", COMMAND, delta);
 
-        self.stream.command(&command, &self.addr).await;
+        self.stream.command(&command, &self.addr).await?;
 
-        let vol = self.getvol().await?;
-
-        Ok(vol.to_string())
+        Ok(None)
     }
 
     pub async fn play(&mut self, index: Option<usize>) -> std::io::Result<()> {
