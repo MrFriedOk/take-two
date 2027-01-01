@@ -16,7 +16,7 @@ use mpd::{
     mpd::Mpd,
     playlist::StoredPlaylist,
     song::{Song, Track},
-    status::{State, Status},
+    status::{MAX_VOL, State, Status},
     stream::Stream,
 };
 
@@ -201,7 +201,9 @@ impl<'a> TakeTwo<'a> {
     fn playback(&mut self, ui: &mut Ui) {
         Panel::bottom("playback").exact_size(75.).show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.add(Slider::new(value, range));
+                if let Some(mut volume) = self.stats.volume {
+                    ui.add(Slider::new(&mut volume, 0..=MAX_VOL).text("vol:"));
+                };
                 if ui.button("play").clicked() {
                     self.tx.send(Command::Play(None));
                 }

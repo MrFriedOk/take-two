@@ -1,6 +1,8 @@
 use serde::Serialize;
 use serde_json::{json, to_string, to_string_pretty};
 
+pub const MAX_VOL: u8 = 100;
+
 #[derive(Serialize, PartialEq)]
 pub enum State {
     Stop,
