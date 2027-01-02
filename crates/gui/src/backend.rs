@@ -138,7 +138,7 @@ impl<'a> Backend<'a> {
                 }
                 Command::GetTracks { list } => {}
                 Command::Volume(volume) => {
-                    mpd.volume(None, false, true, Some(volume))
+                    mpd.set_volume(volume)
                         .await
                         .map_err(|_| std::io::Error::other("well i was doing pretty good"))?;
                 }

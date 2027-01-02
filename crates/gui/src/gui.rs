@@ -254,12 +254,12 @@ impl<'a> TakeTwo<'a> {
     }
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        println!("{:?}", self.tx);
+        //println!("{:?}", self.tx);
         loop {
             match self.rx.try_recv() {
                 Ok(event) => match event {
                     Event::Status(status) => {
-                        println!("{}", status.json()?);
+                        //println!("{}", status.json()?);
                         self.stats.update_all(status);
                     }
                     Event::Idle(idle_event) => match idle_event {
