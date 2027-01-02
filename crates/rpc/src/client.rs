@@ -28,7 +28,7 @@ impl Activity {
 }
 
 impl RpcStats {
-    pub fn new() -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn new(activity: Option<Activity>) -> Result<Self, Box<dyn std::error::Error>> {
         let mut client = DiscordIpcClient::new(CLIENT_ID);
         client.connect()?;
 
@@ -42,16 +42,16 @@ impl RpcStats {
     }
 
     pub fn update(&mut self, payload: Activity) -> Result<(), Box<dyn std::error::Error>> {
-        let (song, album, artist) = match (payload.song, payload.album, payload.artist) {
-            (song, album, payload) => {
-                match song {
-                    Some
-                }
-            }
-        };
+        let song = payload.song.unwrap_or_default();
+        let album = payload.album.unwrap_or_default();
+        let artist = payload.artist.unwrap_or_default();
+
         let activity = discord_rich_presence::activity::Activity::new()
             .name(CLIENT_NAME)
-            .activity_type(TYPE);
+            .activity_type(TYPE)
+            .details(song)
+            .details(album)
+            .details(artist);
 
         self.client.set_activity(activity)?;
         Ok(())
@@ -62,7 +62,10 @@ impl RpcStats {
         Ok(())
     }
 
-    pub fn reconnect(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+    pub fn reconnect(
+        &mut self,
+        activity: Option<Activity>,
+    ) -> Result<(), Box<dyn std::error::Error>> {
         self.client.reconnect()?;
         Ok(())
     }
