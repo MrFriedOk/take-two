@@ -8,6 +8,7 @@ const TYPE: ActivityType = ActivityType::Listening;
 const CLIENT_NAME: &str = "take-two";
 
 pub struct RpcStats {
+    open: bool,
     client: DiscordIpcClient,
 }
 
@@ -31,6 +32,7 @@ impl RpcStats {
     pub fn new(activity: Option<Activity>) -> Result<Self, Box<dyn std::error::Error>> {
         let mut client = DiscordIpcClient::new(CLIENT_ID);
         client.connect()?;
+        let open = true;
 
         let mut song = String::new();
         let mut album = String::new();
@@ -50,10 +52,12 @@ impl RpcStats {
 
         client.set_activity(low_activity)?;
 
-        Ok(Self { client })
+        Ok(Self { open, client })
     }
 
     pub fn update(&mut self, payload: Activity) -> Result<(), Box<dyn std::error::Error>> {
+        self.client.clear_activity();
+
         let song = payload.song.unwrap_or_default();
         let album = payload.album.unwrap_or_default();
         let artist = payload.artist.unwrap_or_default();
@@ -71,6 +75,7 @@ impl RpcStats {
 
     pub fn close(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         self.client.close()?;
+        self.open = false;
         Ok(())
     }
 
@@ -79,6 +84,7 @@ impl RpcStats {
         activity: Option<Activity>,
     ) -> Result<(), Box<dyn std::error::Error>> {
         self.client.reconnect()?;
+        self.open = true;
         Ok(())
     }
 }
