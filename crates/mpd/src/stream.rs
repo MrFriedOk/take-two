@@ -92,8 +92,6 @@ impl Stream {
         loop {
             let line = self.read_line().await?;
 
-            println!("{line}");
-
             if line.is_empty() {
                 return Err(Error::Timeout);
             }
@@ -102,7 +100,7 @@ impl Stream {
                 //let line: &str = AsRef::as_ref(&line);
                 //let message = format!("{ACK}: {}", line).as_ref();
                 return Err(Error::Ack(
-                    "sorry, rust woudln't let me use a cool error message",
+                    "sorry, rust woudln't let me use a cool error message (aka: i was too lazy)",
                 ));
             }
 
@@ -111,7 +109,7 @@ impl Stream {
             }
 
             if let Some((key, value)) = line.split_once(":") {
-                lines.push((key.to_string(), value.to_string().replace(" ", "")));
+                lines.push((key.to_string(), value.trim_start().trim_end().to_string()));
             };
         }
     }
