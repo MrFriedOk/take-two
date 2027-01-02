@@ -279,7 +279,6 @@ impl<'a> TakeTwo<'a> {
                         IdleEvent::Playlist => println!("playlist popup"),
                         IdleEvent::Player => {
                             self.tx.send(Command::CurrentSong);
-                            self.update_rpc();
                             println!("song updated")
                         }
                         _ => (),
@@ -295,8 +294,8 @@ impl<'a> TakeTwo<'a> {
                     }
                     Event::Error(error) => println!("let user know an error happened"),
                     Event::CurrentSong(song) => {
-                        println!("{song:?}");
                         self.stats.now_playing = Some(song);
+                        self.update_rpc();
                     }
                 },
                 Err(error) => match error {
