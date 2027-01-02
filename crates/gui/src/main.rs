@@ -17,7 +17,7 @@ mod gui;
 
 use gui::TakeTwo;
 use mpd::{
-    idle::{Idle, MIXER, OUTPUT, PLAYLIST},
+    idle::{Idle, MIXER, OPTIONS, OUTPUT, PLAYER, PLAYLIST},
     io::{Command, Event},
     playlist::StoredPlaylist,
     song::Track,
@@ -41,7 +41,7 @@ impl Library {
 
 #[tokio::main]
 async fn init_idle(tx: Sender<Event>, addr: &str) {
-    let subsystems = [MIXER, PLAYLIST, OUTPUT];
+    let subsystems = [MIXER, PLAYLIST, OUTPUT, PLAYER, OPTIONS];
 
     let arg = subsystems.join(" ");
 
