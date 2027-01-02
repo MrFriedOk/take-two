@@ -156,7 +156,7 @@ impl<'a> Backend<'a> {
                 }
                 Command::CurrentSong => {
                     let song = mpd
-                        .song("")
+                        .current_song()
                         .await
                         .map_err(|_| std::io::Error::other("song error idk"))?;
                     self.send_event(Event::CurrentSong(song));
