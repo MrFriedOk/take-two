@@ -42,13 +42,16 @@ impl RpcStats {
     }
 
     pub fn update(&mut self, payload: Activity) -> Result<(), Box<dyn std::error::Error>> {
+        let (song, album, artist) = match (payload.song, payload.album, payload.artist) {
+            (song, album, payload) => {
+                match song {
+                    Some
+                }
+            }
+        };
         let activity = discord_rich_presence::activity::Activity::new()
             .name(CLIENT_NAME)
             .activity_type(TYPE);
-
-        if let Some(song) = payload.song {
-            activity.details(song);
-        };
 
         self.client.set_activity(activity)?;
         Ok(())
