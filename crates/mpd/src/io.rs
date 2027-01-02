@@ -4,7 +4,11 @@ use std::{
 };
 
 use crate::{
-    filter::Filter, mpd::Window, picture::Picture, playlist::StoredPlaylist, song::Track,
+    filter::Filter,
+    mpd::Window,
+    picture::Picture,
+    playlist::StoredPlaylist,
+    song::{Song, Track},
     status::Status,
 };
 
@@ -15,6 +19,7 @@ pub enum Event {
     Image(Picture),
     Add(usize),
     Search(Option<Track>),
+    CurrentSong(Song),
     Error(crate::mpd::Error),
 }
 
@@ -56,6 +61,7 @@ pub enum Command<'a> {
     },
     Volume(u8),
     Toggle,
+    CurrentSong,
 }
 
 impl Display for Event {
@@ -83,6 +89,7 @@ impl Display for Event {
             }
             Event::Error(error) => write(Some(String::from("Received error from thread"))),
             Event::State => write(Some(String::from("State updated"))),
+            Event::CurrentSong(_) => write(Some(String::from("Song changed"))),
         }
     }
 }

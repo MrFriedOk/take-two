@@ -73,7 +73,7 @@ impl std::fmt::Display for Volume {
 struct Stats {
     volume: Volume,
     state: State,
-    now_playing: Option<String>,
+    now_playing: Option<Song>,
     duration: Option<f32>,
     position: Option<f32>,
 }
@@ -111,6 +111,23 @@ impl Stats {
         let volume = Volume {
             current: status.volume,
             previous: status.volume,
+        };
+
+        let song = match tx.send(Command::CurrentSong) {
+            Ok(_) => match rx.recv() {
+                Ok(event) => match event {
+                    Event::CurrentSong(song) => Some(song),
+                    _ => None,
+                },
+                Err(error) => {
+                    eprintln!("{error}");
+                    None
+                }
+            },
+            Err(error) => {
+                eprintln!("{error}");
+                None
+            }
         };
 
         Self {
