@@ -418,6 +418,7 @@ impl<'a> Mpd<'a> {
             }
 
             let command = &format!("{COMMAND} {volume}");
+            println!("{command}");
 
             self.stream.command(&command, &self.addr).await?;
         };
