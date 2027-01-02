@@ -100,23 +100,23 @@ async fn main() -> std::io::Result<()> {
 
     let cli = Cli::parse();
 
-    let out = match cli.command {
+    let out: String = match cli.command {
         Command::Volume { interval, increase } => {
             if let Some(interval) = interval {
                 if let Some(increase) = increase {
-                    mpd.volume(interval, increase)
+                    mpd.volume(Some(interval), increase, false, None)
                         .await
-                        .map_err(|string| std::io::Error::other(string))?
+                        .map_err(|_| std::io::Error::other("couldn't get change volume"))?
                 } else {
                     return Err(std::io::Error::other(
                         "you might have forgotten to specify increase field",
                     ));
                 }
             } else {
-                mpd.getvol()
-                    .await
-                    .map_err(|string| std::io::Error::other(string))?
-                    .to_string()
+                    mpd.getvol()
+                        .await
+                        .map_err(|string| std::io::Error::other(string))?
+                        .to_string(),
             }
         }
         Command::Play => {
