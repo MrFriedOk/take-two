@@ -32,9 +32,22 @@ impl RpcStats {
         let mut client = DiscordIpcClient::new(CLIENT_ID);
         client.connect()?;
 
+        let mut song = String::new();
+        let mut album = String::new();
+        let mut artist = String::new();
+
+        if let Some(activity) = activity {
+            song.push_str(&*activity.song.unwrap_or_default());
+            album.push_str(&*activity.album.unwrap_or_default());
+            artist.push_str(&*activity.artist.unwrap_or_default());
+        }
+
         let low_activity = discord_rich_presence::activity::Activity::new()
             .activity_type(TYPE)
-            .name(CLIENT_NAME);
+            .name(CLIENT_NAME)
+            .details(song)
+            .details(album)
+            .details(artist);
 
         client.set_activity(low_activity)?;
 
