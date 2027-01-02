@@ -189,10 +189,10 @@ impl<'a> TakeTwo<'a> {
         let song = stats.now_playing;
 
         let activity = Activity {
-            song: ,
-            album: ,
-            artist: ,
-        }
+            song: song.and_then(|song| Some(String::from(song.title))),
+            album: song.and_then(|song| Some(String::from(song.album))),
+            artist: song.and_then(|song| Some(String::from(song.artist))),
+        };
 
         let rpc_stats = RpcStats::new().ok();
 
