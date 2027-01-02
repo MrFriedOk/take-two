@@ -166,32 +166,35 @@ pub struct TakeTwo<'a> {
     rpc_stats: Option<RpcStats>,
 }
 
+fn build_activity(stats: &Stats) -> Activity {
+    let unbox = |boxed: &Option<Box<str>>| -> Option<String> {
+        boxed.clone().map(|boxed| String::from(boxed))
+    };
+    Activity {
+        song: stats
+            .now_playing
+            .as_ref()
+            .and_then(|song| unbox(&song.title)),
+        album: stats
+            .now_playing
+            .as_ref()
+            .and_then(|song| unbox(&song.album)),
+        artist: stats
+            .now_playing
+            .as_ref()
+            .and_then(|song| unbox(&song.artist)),
+    }
+}
+
 impl<'a> TakeTwo<'a> {
     pub fn new(library: Library, tx: Sender<Command<'a>>, rx: Receiver<Event>) -> Self {
-        let unbox = |boxed: &Option<Box<str>>| -> Option<String> {
-            boxed.clone().map(|boxed| String::from(boxed))
-        };
-
         let style = Style {
             dark: true,
             panel: Rgb(10, 10, 10),
         };
         let stats = Stats::new(&tx, &rx);
 
-        let activity = Activity {
-            song: stats
-                .now_playing
-                .as_ref()
-                .and_then(|song| unbox(&song.title)),
-            album: stats
-                .now_playing
-                .as_ref()
-                .and_then(|song| unbox(&song.album)),
-            artist: stats
-                .now_playing
-                .as_ref()
-                .and_then(|song| unbox(&song.artist)),
-        };
+        let activity = build_activity(&stats);
 
         let rpc_stats = RpcStats::new(Some(activity)).ok();
 
@@ -205,6 +208,14 @@ impl<'a> TakeTwo<'a> {
             rpc_stats,
         }
     }
+
+    fn update_rpc(&mut self) {
+        if let Some(stats) = self.rpc_stats.as_mut() {
+            let activity = build_activity(&self.stats);
+            stats.update(activity);
+        };
+    }
+
     fn style(&self, context: &Context) {
         context.set_visuals(Visuals {
             dark_mode: self.style.dark,
@@ -268,6 +279,7 @@ impl<'a> TakeTwo<'a> {
                         IdleEvent::Playlist => println!("playlist popup"),
                         IdleEvent::Player => {
                             self.tx.send(Command::CurrentSong);
+                            self.update_rpc();
                             println!("song updated")
                         }
                         _ => (),
