@@ -3,18 +3,29 @@ use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity::ActivityType
 const CLIENT_ID: &str = "1588693282245050420";
 const TYPE: ActivityType = ActivityType::Listening;
 
-pub struct RpcStats<'a> {
+pub struct RpcStats {
     client: DiscordIpcClient,
     activity: Activity,
-    low_activity: discord_rich_presence::activity::Activity<'a>,
 }
 
 pub struct Activity {
-    song: String,
+    pub song: Option<String>,
+    pub album: Option<String>,
+    pub artist: Option<String>,
 }
 
-impl<'a> RpcStats<'a> {
-    pub fn new(payload: Activity) -> Result<Self, Box<dyn std::error::Error>> {
+impl Activity {
+    pub fn empty() -> Self {
+        Self {
+            song: None,
+            album: None,
+            artist: None,
+        }
+    }
+}
+
+impl RpcStats {
+    pub fn new(payload: Option<Activity>) -> Result<Self, Box<dyn std::error::Error>> {
         let mut client = DiscordIpcClient::new(CLIENT_ID);
         client.connect()?;
 
@@ -25,14 +36,11 @@ impl<'a> RpcStats<'a> {
 
         client.set_activity(low_activity)?;
 
-        let activity = Activity {
-            song: String::new(),
+        let activity = match payload {
+            Some(activity) => activity,
+            None => Activity::empty(),
         };
 
-        Ok(Self {
-            client,
-            activity,
-            low_activity,
-        })
+        Ok(Self { client, activity })
     }
 }
