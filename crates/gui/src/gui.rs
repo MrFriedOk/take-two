@@ -81,8 +81,6 @@ struct Stats {
 impl Volume {
     fn update(&mut self, current: Option<u8>) {
         self.previous = self.current;
-        self.current = current;
-        println!("{:?}{:?}", self.previous, self.current);
     }
 
     fn empty() -> Self {
@@ -111,7 +109,7 @@ impl Stats {
 
         let volume = Volume {
             current: status.volume,
-            previous: status.volume,
+            previous: None,
         };
 
         let now_playing = match tx.send(Command::CurrentSong) {
@@ -155,19 +153,6 @@ impl Stats {
         self.volume.update(status.volume);
         self.duration = status.duration;
         self.position = status.elapsed;
-    }
-
-    fn update_check(&mut self, tx: &Sender<Command>) {
-        //println!("{}", self.volume);
-        let prev = self.volume.current;
-        if self.volume.current != self.volume.previous {
-            if let Some(new) = self.volume.current {
-                if let Err(error) = tx.send(Command::Volume(new)) {
-                    eprintln!("{error}")
-                }
-            };
-        }
-        self.volume.previous = prev
     }
 }
 
@@ -269,8 +254,6 @@ impl<'a> TakeTwo<'a> {
     }
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        self.stats.update_check(&self.tx);
-        println!("outside update loop");
         loop {
             match self.rx.try_recv() {
                 Ok(event) => match event {
@@ -310,7 +293,11 @@ impl<'a> TakeTwo<'a> {
         Panel::bottom("playback").exact_size(75.).show(ui, |ui| {
             ui.horizontal(|ui| {
                 if let Some(volume) = self.stats.volume.current.as_mut() {
-                    ui.add(Slider::new(volume, 0..=MAX_VOL).text("vol:"));
+                    let response = ui.add(Slider::new(volume, 0..=MAX_VOL).text("vol:"));
+
+                    if response.changed() {
+                        let _result = self.tx.send(Command::Volume(*volume));
+                    };
                 };
                 match self.stats.state {
                     State::Pause => {
