@@ -82,6 +82,7 @@ impl Volume {
     fn update(&mut self, current: Option<u8>) {
         self.previous = self.current;
         self.current = current;
+        println!("{:?}{:?}", self.previous, self.current);
     }
 
     fn empty() -> Self {
@@ -305,8 +306,8 @@ impl<'a> TakeTwo<'a> {
     fn playback(&mut self, ui: &mut Ui) {
         Panel::bottom("playback").exact_size(75.).show(ui, |ui| {
             ui.horizontal(|ui| {
-                if let Some(mut volume) = self.stats.volume.current {
-                    ui.add(Slider::new(&mut volume, 0..=MAX_VOL).text("vol:"));
+                if let Some(volume) = self.stats.volume.current.as_mut() {
+                    ui.add(Slider::new(volume, 0..=MAX_VOL).text("vol:"));
                 };
                 match self.stats.state {
                     State::Pause => {
