@@ -2,6 +2,7 @@ use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity::ActivityType
 
 const CLIENT_ID: &str = "1588693282245050420";
 const TYPE: ActivityType = ActivityType::Listening;
+const CLIENT_NAME: &str = "take-two";
 
 pub struct RpcStats {
     client: DiscordIpcClient,
@@ -31,8 +32,8 @@ impl RpcStats {
 
         let low_activity = discord_rich_presence::activity::Activity::new()
             .activity_type(TYPE)
-            .name("h")
-            .details("hi");
+            .name(CLIENT_NAME)
+            .details("d\ns");
 
         client.set_activity(low_activity)?;
 

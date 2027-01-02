@@ -169,7 +169,7 @@ impl<'a> TakeTwo<'a> {
         };
         let stats = Stats::new(&tx, &rx);
 
-        let rpc_stats = RpcStats::new(rpc::client::Activity {}).ok();
+        let rpc_stats = RpcStats::new(None).ok();
 
         Self {
             tx,
