@@ -158,7 +158,8 @@ impl Stats {
     }
 
     fn update_check(&mut self, tx: &Sender<Command>) {
-        println!("{}", self.volume);
+        //println!("{}", self.volume);
+        let prev = self.volume.current;
         if self.volume.current != self.volume.previous {
             if let Some(new) = self.volume.current {
                 if let Err(error) = tx.send(Command::Volume(new)) {
@@ -166,6 +167,7 @@ impl Stats {
                 }
             };
         }
+        self.volume.previous = prev
     }
 }
 

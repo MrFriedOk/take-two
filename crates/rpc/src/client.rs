@@ -65,6 +65,7 @@ impl RpcStats {
             .state(artist);
 
         self.client.set_activity(activity)?;
+
         Ok(())
     }
 
