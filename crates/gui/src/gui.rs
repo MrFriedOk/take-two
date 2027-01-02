@@ -295,6 +295,7 @@ impl<'a> TakeTwo<'a> {
                     }
                     Event::Error(error) => println!("let user know an error happened"),
                     Event::CurrentSong(song) => {
+                        println!("{song:?}");
                         self.stats.now_playing = Some(song);
                     }
                 },

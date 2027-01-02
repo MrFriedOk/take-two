@@ -55,6 +55,7 @@ impl Idle {
                 let (key, value) = line;
                 match &*value {
                     MIXER => send(Event::Idle(IdleEvent::Mixer)),
+                    PLAYER => send(Event::Idle(IdleEvent::Player)),
                     _ => continue,
                 };
             }
