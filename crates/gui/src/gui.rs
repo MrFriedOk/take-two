@@ -180,8 +180,9 @@ pub struct TakeTwo<'a> {
 
 impl<'a> TakeTwo<'a> {
     pub fn new(library: Library, tx: Sender<Command<'a>>, rx: Receiver<Event>) -> Self {
-        let unbox =
-            |boxed: &Option<Box<str>>| -> Option<String> { boxed.map(|boxed| String::from(boxed)) };
+        let unbox = |boxed: &Option<Box<str>>| -> Option<String> {
+            boxed.clone().map(|boxed| String::from(boxed))
+        };
 
         let style = Style {
             dark: true,
@@ -189,12 +190,19 @@ impl<'a> TakeTwo<'a> {
         };
         let stats = Stats::new(&tx, &rx);
 
-        let song = stats.now_playing;
-
         let activity = Activity {
-            song: song.and_then(|ref song| unbox(song.title)),
-            album: song.and_then(|ref song| unbox(song.album)),
-            artist: song.and_then(|ref song| unbox(song.artist)),
+            song: stats
+                .now_playing
+                .as_ref()
+                .and_then(|song| unbox(&song.title)),
+            album: stats
+                .now_playing
+                .as_ref()
+                .and_then(|song| unbox(&song.album)),
+            artist: stats
+                .now_playing
+                .as_ref()
+                .and_then(|song| unbox(&song.artist)),
         };
 
         let rpc_stats = RpcStats::new(Some(activity)).ok();
@@ -281,6 +289,7 @@ impl<'a> TakeTwo<'a> {
                         println!("ask for status")
                     }
                     Event::Error(error) => println!("let user know an error happened"),
+                    Event::CurrentSong(song) => println!("handle new song .lol"),
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => break,
