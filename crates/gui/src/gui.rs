@@ -254,6 +254,7 @@ impl<'a> TakeTwo<'a> {
     }
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        println!("{:?}", self.tx);
         loop {
             match self.rx.try_recv() {
                 Ok(event) => match event {

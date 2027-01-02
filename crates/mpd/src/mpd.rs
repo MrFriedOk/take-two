@@ -405,7 +405,7 @@ impl<'a> Mpd<'a> {
         increase: bool,
         set: bool,
         volume: Option<u8>,
-    ) -> Result<Option<String>, Error> {
+    ) -> Result<(), Error> {
         if set && increase {
             return Err(Error::BadInput);
         }
@@ -448,7 +448,7 @@ impl<'a> Mpd<'a> {
 
         self.stream.command(&command, &self.addr).await?;
 
-        Ok(None)
+        Ok(())
     }
 
     pub async fn play(&mut self, index: Option<usize>) -> std::io::Result<()> {
