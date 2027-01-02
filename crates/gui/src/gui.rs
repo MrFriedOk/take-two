@@ -20,7 +20,7 @@ use mpd::{
     status::{MAX_VOL, State, Status},
     stream::Stream,
 };
-use rpc::client::RpcStats;
+use rpc::client::{Activity, RpcStats};
 
 use crate::Library;
 
@@ -113,7 +113,7 @@ impl Stats {
             previous: status.volume,
         };
 
-        let song = match tx.send(Command::CurrentSong) {
+        let now_playing = match tx.send(Command::CurrentSong) {
             Ok(_) => match rx.recv() {
                 Ok(event) => match event {
                     Event::CurrentSong(song) => Some(song),
@@ -133,7 +133,7 @@ impl Stats {
         Self {
             volume,
             state: status.state,
-            now_playing: None,
+            now_playing,
             duration: status.duration,
             position: status.elapsed,
         }
@@ -185,6 +185,14 @@ impl<'a> TakeTwo<'a> {
             panel: Rgb(10, 10, 10),
         };
         let stats = Stats::new(&tx, &rx);
+
+        let song = stats.now_playing;
+
+        let activity = Activity {
+            song: ,
+            album: ,
+            artist: ,
+        }
 
         let rpc_stats = RpcStats::new().ok();
 
