@@ -293,7 +293,7 @@ impl<'a> TakeTwo<'a> {
         Panel::bottom("playback").exact_size(75.).show(ui, |ui| {
             ui.horizontal(|ui| {
                 if let Some(volume) = self.stats.volume.current.as_mut() {
-                    let response = ui.add(Slider::new(volume, 0..=MAX_VOL).text("vol:"));
+                    let response = ui.add(Slider::new(volume, 0..=MAX_VOL).text("vol"));
 
                     if response.changed() {
                         let _result = self.tx.send(Command::Volume(*volume));
