@@ -409,7 +409,6 @@ impl<'a> Mpd<'a> {
         if set && increase {
             return Err(Error::BadInput);
         }
-        println!("{volume:?}");
         if set && volume.is_some() {
             let volume = volume.unwrap();
             static COMMAND: &str = "setvol";
@@ -420,7 +419,7 @@ impl<'a> Mpd<'a> {
 
             let command = &format!("{COMMAND} {volume}");
 
-            self.stream.command(&command, &self.addr);
+            self.stream.command(&command, &self.addr).await?;
         };
 
         if set && volume.is_none() {
