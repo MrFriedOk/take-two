@@ -6,7 +6,6 @@ const CLIENT_NAME: &str = "take-two";
 
 pub struct RpcStats {
     client: DiscordIpcClient,
-    activity: Activity,
 }
 
 pub struct Activity {
@@ -26,22 +25,30 @@ impl Activity {
 }
 
 impl RpcStats {
-    pub fn new(payload: Option<Activity>) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn new() -> Result<Self, Box<dyn std::error::Error>> {
         let mut client = DiscordIpcClient::new(CLIENT_ID);
         client.connect()?;
 
         let low_activity = discord_rich_presence::activity::Activity::new()
             .activity_type(TYPE)
-            .name(CLIENT_NAME)
-            .details("d\ns");
+            .name(CLIENT_NAME);
 
         client.set_activity(low_activity)?;
 
-        let activity = match payload {
-            Some(activity) => activity,
-            None => Activity::empty(),
-        };
+        Ok(Self { client})
+    }
 
-        Ok(Self { client, activity })
+    pub fn update(&mut self, payload: Activity) -> Result<(), Box<dyn std::error::Error>> {
+        let activity = discord_rich_presence::activity::Activity::new().name(CLIENT_NAME).activity_type(TYPE).details()
+    }
+
+    pub fn close(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.client.close()?;
+        Ok(())
+    }
+
+    pub fn reconnect(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.client.reconnect()?;
+        Ok(())
     }
 }
