@@ -1,4 +1,7 @@
-use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity::ActivityType};
+use discord_rich_presence::{
+    DiscordIpc, DiscordIpcClient,
+    activity::{self, ActivityType},
+};
 
 const CLIENT_ID: &str = "1588693282245050420";
 const TYPE: ActivityType = ActivityType::Listening;
@@ -35,11 +38,20 @@ impl RpcStats {
 
         client.set_activity(low_activity)?;
 
-        Ok(Self { client})
+        Ok(Self { client })
     }
 
     pub fn update(&mut self, payload: Activity) -> Result<(), Box<dyn std::error::Error>> {
-        let activity = discord_rich_presence::activity::Activity::new().name(CLIENT_NAME).activity_type(TYPE).details()
+        let activity = discord_rich_presence::activity::Activity::new()
+            .name(CLIENT_NAME)
+            .activity_type(TYPE);
+
+        if let Some(song) = payload.song {
+            activity.details(song);
+        };
+
+        self.client.set_activity(activity)?;
+        Ok(())
     }
 
     pub fn close(&mut self) -> Result<(), Box<dyn std::error::Error>> {
