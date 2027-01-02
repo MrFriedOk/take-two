@@ -180,6 +180,9 @@ pub struct TakeTwo<'a> {
 
 impl<'a> TakeTwo<'a> {
     pub fn new(library: Library, tx: Sender<Command<'a>>, rx: Receiver<Event>) -> Self {
+        let unbox =
+            |boxed: &Option<Box<str>>| -> Option<String> { boxed.map(|boxed| String::from(boxed)) };
+
         let style = Style {
             dark: true,
             panel: Rgb(10, 10, 10),
@@ -189,12 +192,12 @@ impl<'a> TakeTwo<'a> {
         let song = stats.now_playing;
 
         let activity = Activity {
-            song: song.and_then(|song| Some(String::from(song.title))),
-            album: song.and_then(|song| Some(String::from(song.album))),
-            artist: song.and_then(|song| Some(String::from(song.artist))),
+            song: song.and_then(|ref song| unbox(song.title)),
+            album: song.and_then(|ref song| unbox(song.album)),
+            artist: song.and_then(|ref song| unbox(song.artist)),
         };
 
-        let rpc_stats = RpcStats::new().ok();
+        let rpc_stats = RpcStats::new(Some(activity)).ok();
 
         Self {
             tx,

@@ -154,6 +154,13 @@ impl<'a> Backend<'a> {
                         .map_err(|_| std::io::Error::other("stop"))?;
                     self.send_event(Event::State);
                 }
+                Command::CurrentSong => {
+                    let song = mpd
+                        .song("")
+                        .await
+                        .map_err(|_| std::io::Error::other("song error idk"))?;
+                    self.send_event(Event::CurrentSong(song));
+                }
             };
         }
 
