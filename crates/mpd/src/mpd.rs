@@ -399,14 +399,30 @@ impl<'a> Mpd<'a> {
         Ok(result)
     }
 
-    pub async fn volume(
-        &mut self,
-        interval: Option<u8>,
-        increase: bool,
-        set: bool,
-        volume: Option<u8>,
-    ) -> Result<(), Error> {
-        println!("h");
+    pub async fn set_volume(&mut self, volume: u8) -> Result<(), Error> {
+        static COMMAND: &str = "setvol";
+
+        let command = format!("{COMMAND} {volume}");
+
+        self.stream.command(&command, &self.addr).await?;
+
+        Ok(())
+    }
+
+    pub async fn volume(&mut self, interval: u8, increase: bool) -> Result<(), Error> {
+        static COMMAND: &str = "volume";
+
+        let delta = {
+            if increase {
+                interval as i8
+            } else {
+                -(interval as i8)
+            }
+        };
+
+        let command = format!("{} {}", COMMAND, delta);
+
+        self.stream.command(&command, &self.addr).await?;
 
         Ok(())
     }
