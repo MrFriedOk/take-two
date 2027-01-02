@@ -10,6 +10,17 @@ use crate::{
 pub const MIXER: &str = "mixer";
 pub const OUTPUT: &str = "output";
 pub const PLAYLIST: &str = "playlist";
+pub const PLAYER: &str = "player";
+pub const UPDATE: &str = "update";
+pub const DATABASE: &str = "database";
+pub const OPTIONS: &str = "options";
+pub const STORED_PLAYLIST: &str = "stored_playlist";
+pub const PARTITION: &str = "partition";
+pub const STICKER: &str = "sticker";
+pub const SUBSCRIPTION: &str = "subscription";
+pub const MESSAGE: &str = "message";
+pub const NEIGHBOR: &str = "neighbor";
+pub const MOUNT: &str = "mount";
 
 pub struct Idle {
     subsystem: Box<str>,
