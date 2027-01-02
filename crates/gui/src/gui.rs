@@ -270,6 +270,7 @@ impl<'a> TakeTwo<'a> {
 
     fn update(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         self.stats.update_check(&self.tx);
+        println!("outside update loop");
         loop {
             match self.rx.try_recv() {
                 Ok(event) => match event {
