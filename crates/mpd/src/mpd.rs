@@ -406,47 +406,7 @@ impl<'a> Mpd<'a> {
         set: bool,
         volume: Option<u8>,
     ) -> Result<(), Error> {
-        if set && increase {
-            return Err(Error::BadInput);
-        }
-        if set && volume.is_some() {
-            let volume = volume.unwrap();
-            static COMMAND: &str = "setvol";
-
-            if !(0..MAX_VOL).contains(&volume) {
-                return Err(Error::VolError(VolError::OutOfBounds));
-            }
-
-            let command = &format!("{COMMAND} {volume}");
-
-            self.stream.command(&command, &self.addr).await?;
-        };
-
-        if set && volume.is_none() {
-            return Err(Error::BadInput);
-        };
-
-        if volume.is_some() || set {
-            return Err(Error::BadInput);
-        };
-
-        let Some(interval) = interval else {
-            return Err(Error::BadInput);
-        };
-
-        static COMMAND: &str = "volume";
-
-        let delta = {
-            if increase {
-                interval as i8
-            } else {
-                -(interval as i8)
-            }
-        };
-
-        let command = format!("{} {}", COMMAND, delta);
-
-        self.stream.command(&command, &self.addr).await?;
+        println!("h");
 
         Ok(())
     }
