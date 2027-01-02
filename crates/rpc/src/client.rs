@@ -1,6 +1,6 @@
 use discord_rich_presence::{
     DiscordIpc, DiscordIpcClient,
-    activity::{self, ActivityType},
+    activity::{self, ActivityType, Party},
 };
 
 const CLIENT_ID: &str = "1588693282245050420";
@@ -37,17 +37,17 @@ impl RpcStats {
         let mut artist = String::new();
 
         if let Some(activity) = activity {
-            song.push_str(&*activity.song.unwrap_or_default());
-            album.push_str(&*activity.album.unwrap_or_default());
-            artist.push_str(&*activity.artist.unwrap_or_default());
+            song.push_str(&*activity.song.unwrap_or(String::from("unkown song")));
+            album.push_str(&*activity.album.unwrap_or(String::from("unkown album")));
+            artist.push_str(&*activity.artist.unwrap_or(String::from("unkown artist")));
         }
 
         let low_activity = discord_rich_presence::activity::Activity::new()
             .activity_type(TYPE)
             .name(CLIENT_NAME)
             .details(song)
-            .details(album)
-            .details(artist);
+            .state(artist)
+            .party(Party::new().id(album));
 
         client.set_activity(low_activity)?;
 
@@ -63,8 +63,8 @@ impl RpcStats {
             .name(CLIENT_NAME)
             .activity_type(TYPE)
             .details(song)
-            .details(album)
-            .details(artist);
+            .state(album)
+            .state(artist);
 
         self.client.set_activity(activity)?;
         Ok(())
