@@ -266,6 +266,11 @@ impl<'a> TakeTwo<'a> {
                         IdleEvent::Mixer => println!("volume popup"),
                         IdleEvent::Output => println!("idk what this is"),
                         IdleEvent::Playlist => println!("playlist popup"),
+                        IdleEvent::Player => {
+                            self.tx.send(Command::CurrentSong);
+                            println!("song updated")
+                        }
+                        _ => (),
                     },
                     Event::Image(picture) => println!("give image to track"),
                     Event::Add(id) => {
@@ -277,7 +282,9 @@ impl<'a> TakeTwo<'a> {
                         println!("ask for status")
                     }
                     Event::Error(error) => println!("let user know an error happened"),
-                    Event::CurrentSong(song) => println!("handle new song .lol"),
+                    Event::CurrentSong(song) => {
+                        self.stats.now_playing = Some(song);
+                    }
                 },
                 Err(error) => match error {
                     TryRecvError::Empty => break,
