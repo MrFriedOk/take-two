@@ -109,7 +109,7 @@ async fn main() -> std::io::Result<()> {
                         .await
                         .map_err(|_| std::io::Error::other("couldn't get change volume"))?
                     else {
-                        return String::from("");
+                        return Err(std::io::Error::other("nothing playing?"));
                     };
                     volume
                 } else {
@@ -258,7 +258,7 @@ async fn main() -> std::io::Result<()> {
             start,
             end,
         } => {
-            let (mut position) = (position);
+            let mut position = position;
 
             if start.is_some() && end.is_none() {
                 return Err(std::io::Error::other("bad input"));
