@@ -44,8 +44,7 @@ impl RpcStats {
 
         let low_activity = discord_rich_presence::activity::Activity::new()
             .activity_type(TYPE)
-            .name(CLIENT_NAME)
-            .details(song)
+            .name(song)
             .state(artist)
             .party(Party::new().id(album));
 
@@ -60,9 +59,8 @@ impl RpcStats {
         let artist = payload.artist.unwrap_or_default();
 
         let activity = discord_rich_presence::activity::Activity::new()
-            .name(CLIENT_NAME)
             .activity_type(TYPE)
-            .details(song)
+            .name(song)
             .state(album)
             .state(artist);
 

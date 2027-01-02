@@ -186,7 +186,8 @@ async fn main() -> std::io::Result<()> {
                 .map(|track| track.json().expect("serialize"))
                 .collect::<Vec<String>>()
                 .join(" ");
-            formatted
+            //formatted
+            String::from("")
         }
         Command::Search { value } => {
             let result = mpd
